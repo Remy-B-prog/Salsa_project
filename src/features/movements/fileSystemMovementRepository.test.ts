@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { initializeLibrary, openLibrary } from '../library/libraryStorage';
 import { createMemoryDirectory } from '../library/test/createMemoryDirectory';
 import { FileSystemMovementRepository } from './fileSystemMovementRepository';
-import type { CreateMovementInput, Level } from './model';
+import type { CreateMovementInput, Level, MasteryLevel } from './model';
 
 const schemaImages = Array.from(
   { length: 8 },
@@ -85,6 +85,16 @@ const invalidInputs: { name: string; input: CreateMovementInput; message: string
       },
     },
     message: 'Le fichier choisi doit etre une video.',
+  },
+  {
+    name: 'does not accept an unknown mastery level',
+    input: {
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the timing.',
+      mastery: 'unknown' as MasteryLevel,
+    },
+    message: 'Le niveau de maitrise est invalide.',
   },
 ];
 
@@ -208,6 +218,97 @@ describe('file system movement repository', () => {
     expect(directory.hasDirectory('images/cross-body-lead')).toBe(false);
     expect(directory.hasDirectory('videos/cross-body-lead')).toBe(false);
     await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+  });
+
+  it('persists one mastery level and removes it without touching existing media', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+
+    const movement = await repository.create({
+      name: 'Inside turn',
+      level: 2,
+      notes: 'Keep the connection.',
+      mastery: 'à travailler',
+      schemaImages,
+    });
+
+    expect(movement.mastery).toBe('à travailler');
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+    await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+
+    const updated = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      mastery: 'maitrisé',
+      schemaImages: movement.schemaImagePaths.map((path) => ({ kind: 'existing', path })),
+    });
+
+    expect(updated.mastery).toBe('maitrisé');
+    expect(directory.readFile('images/cross-body-lead/1.png')).toBe('image-1');
+
+    const cleared = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      schemaImages: movement.schemaImagePaths.map((path) => ({ kind: 'existing', path })),
+    });
+
+    expect(cleared).not.toHaveProperty('mastery');
+    expect((await openLibrary(directory.handle)).movements).toEqual([cleared]);
+    expect(directory.readFile('images/cross-body-lead/1.png')).toBe('image-1');
+  });
+
+  it('keeps a legacy movement without mastery unchanged when it is read and updated', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the rhythm.',
+    });
+
+    expect(movement).not.toHaveProperty('mastery');
+    await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+    const updated = await repository.update(movement.id, {
+      name: 'Basic step revisited',
+      level: movement.level,
+      notes: movement.notes,
+    });
+
+    expect(updated).not.toHaveProperty('mastery');
+    expect((await openLibrary(directory.handle)).movements).toEqual([updated]);
+  });
+
+  it('rejects invalid mastery from stored movements and update inputs', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({
+      name: 'Inside turn',
+      level: 2,
+      notes: 'Keep the connection.',
+    });
+
+    await expect(
+      repository.update(movement.id, {
+        name: movement.name,
+        level: movement.level,
+        notes: movement.notes,
+        mastery: 'unknown' as MasteryLevel,
+      }),
+    ).rejects.toThrow('Le niveau de maitrise est invalide.');
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+
+    directory.writeFile(
+      'library.json',
+      JSON.stringify({ version: 1, movements: [{ ...movement, mastery: 'unknown' }] }),
+    );
+    await expect(repository.getById(movement.id)).rejects.toThrow(
+      'Le niveau de maitrise est invalide.',
+    );
   });
 
   it('retrieves a movement by id and lists movements by level', async () => {

@@ -420,16 +420,44 @@ h1 {
   line-height: 1.5;
 }
 
-.danger-button {
-  border: 1px solid #7d2e1f;
+.danger-button,
+.mastery-tag {
+  border: 1px solid transparent;
   border-radius: 999px;
   padding: 0.75rem 1rem;
   color: #fffaf2;
-  background: #7d2e1f;
-  cursor: pointer;
   font-family: Arial, sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+.mastery-tag {
+  display: inline-block;
+  margin: 1.5rem 0 0;
+  border-color: var(--mastery-color);
+  background: var(--mastery-color);
+}
+
+.mastery-tag[data-mastery='A apprendre'] {
+  --mastery-color: #a84e0c;
+}
+
+.mastery-tag[data-mastery='à travailler'] {
+  --mastery-color: #92620d;
+}
+
+.mastery-tag[data-mastery='à perfectionner'] {
+  --mastery-color: #59742d;
+}
+
+.mastery-tag[data-mastery='maitrisé'] {
+  --mastery-color: #246744;
+}
+
+.danger-button {
+  border-color: #7d2e1f;
+  background: #7d2e1f;
+  cursor: pointer;
 }
 
 .danger-button:hover,

@@ -2,6 +2,15 @@ export const LEVELS = [1, 2, 3, 4] as const;
 
 export type Level = (typeof LEVELS)[number];
 
+export const MASTERY_LEVELS = [
+  'A apprendre',
+  'à travailler',
+  'à perfectionner',
+  'maitrisé',
+] as const;
+
+export type MasteryLevel = (typeof MASTERY_LEVELS)[number];
+
 export type VideoSource =
   { kind: 'external-url'; url: string } | { kind: 'local-file'; path: string; mimeType: string };
 
@@ -10,6 +19,7 @@ export type Movement = {
   name: string;
   level: Level;
   notes: string;
+  mastery?: MasteryLevel;
   schemaImagePaths: string[];
   video?: VideoSource;
   createdAt: string;
@@ -19,6 +29,7 @@ export type CreateMovementInput = {
   name: string;
   level: Level;
   notes: string;
+  mastery?: MasteryLevel;
   schemaImages?: File[];
   video?: { kind: 'external-url'; url: string } | { kind: 'local-file'; file: File };
 };
@@ -35,6 +46,7 @@ export type UpdateMovementInput = {
   name: string;
   level: Level;
   notes: string;
+  mastery?: MasteryLevel;
   schemaImages?: SchemaImageUpdate[];
   video?: VideoUpdateSource;
 };

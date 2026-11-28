@@ -102,6 +102,12 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
       <p className="eyebrow">Niveau {movement.level}</p>
       <h1>{movement.name}</h1>
 
+      {movement.mastery && (
+        <p className="mastery-tag" data-mastery={movement.mastery} title="Maitrise">
+          {movement.mastery}
+        </p>
+      )}
+
       <section className="detail-section" aria-labelledby="notes-title">
         <h2 id="notes-title">Notes</h2>
         <p className="movement-notes">{movement.notes}</p>

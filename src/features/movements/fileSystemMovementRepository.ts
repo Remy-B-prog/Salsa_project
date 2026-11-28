@@ -18,7 +18,12 @@ import type {
   VideoUpdateSource,
   VideoSource,
 } from './model';
-import { MovementValidationError, parseMovement, validateCreateMovement } from './validation';
+import {
+  MovementValidationError,
+  parseMovement,
+  validateCreateMovement,
+  validateMastery,
+} from './validation';
 
 type RepositoryOptions = {
   createId?: () => string;
@@ -53,6 +58,7 @@ export class FileSystemMovementRepository implements MovementRepository {
       name: input.name.trim(),
       level: input.level,
       notes: input.notes.trim(),
+      ...(input.mastery !== undefined ? { mastery: input.mastery } : {}),
       schemaImagePaths,
       ...(video ? { video } : {}),
       createdAt: this.now(),
@@ -147,6 +153,7 @@ export class FileSystemMovementRepository implements MovementRepository {
         name: input.name.trim(),
         level: input.level,
         notes: input.notes.trim(),
+        ...(input.mastery !== undefined ? { mastery: input.mastery } : {}),
         schemaImagePaths,
         ...(video ? { video } : {}),
         createdAt: previousMovement.createdAt,
@@ -213,6 +220,8 @@ function validateUpdateMovement(input: UpdateMovementInput): void {
   if (!input.notes.trim()) {
     throw new MovementValidationError('Les notes du mouvement sont obligatoires.');
   }
+
+  validateMastery(input.mastery);
 
   const schemaImages = input.schemaImages ?? [];
 

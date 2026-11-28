@@ -69,6 +69,37 @@ describe('MovementEditForm', () => {
     expect(onUpdated).toHaveBeenCalledWith(movement);
   });
 
+  it('pre-fills an existing mastery and allows clearing it without changing the media', async () => {
+    const { onSave } = renderForm({ ...movement, mastery: 'A apprendre' });
+
+    expect(await screen.findByLabelText('Maitrise')).toHaveValue('A apprendre');
+    fireEvent.change(screen.getByLabelText('Maitrise'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        movement.id,
+        expect.objectContaining({ video: movement.video }),
+      );
+    });
+    expect(onSave.mock.calls[0][1]).not.toHaveProperty('mastery');
+  });
+
+  it('lets a legacy movement acquire one mastery level', async () => {
+    const { onSave } = renderForm({ ...movement, schemaImagePaths: [] });
+
+    expect(await screen.findByLabelText('Maitrise')).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Maitrise'), { target: { value: 'maitrisé' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        movement.id,
+        expect.objectContaining({ mastery: 'maitrisé' }),
+      );
+    });
+  });
+
   it('replaces selected schema images and a local video', async () => {
     const localMovement: Movement = {
       ...movement,

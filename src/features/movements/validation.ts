@@ -1,7 +1,9 @@
 import {
   LEVELS,
+  MASTERY_LEVELS,
   type CreateMovementInput,
   type Level,
+  type MasteryLevel,
   type Movement,
   type VideoSource,
 } from './model';
@@ -25,6 +27,8 @@ export function validateCreateMovement(input: CreateMovementInput): void {
   if (!input.notes.trim()) {
     throw new MovementValidationError('Les notes du mouvement sont obligatoires.');
   }
+
+  validateMastery(input.mastery);
 
   const schemaImages = input.schemaImages ?? [];
 
@@ -55,7 +59,7 @@ export function parseMovement(value: unknown): Movement {
     throw new MovementValidationError('Un mouvement enregistre est invalide.');
   }
 
-  const { id, name, level, notes, schemaImagePaths, video, createdAt } = value;
+  const { id, name, level, notes, mastery, schemaImagePaths, video, createdAt } = value;
 
   if (
     typeof id !== 'string' ||
@@ -73,16 +77,24 @@ export function parseMovement(value: unknown): Movement {
   }
 
   const parsedVideo = video === undefined ? undefined : parseVideoSource(video);
+  validateMastery(mastery);
 
   return {
     id,
     name,
     level,
     notes,
+    ...(mastery !== undefined ? { mastery } : {}),
     schemaImagePaths,
     ...(parsedVideo ? { video: parsedVideo } : {}),
     createdAt,
   };
+}
+
+export function validateMastery(value: unknown): asserts value is MasteryLevel | undefined {
+  if (value !== undefined && !MASTERY_LEVELS.includes(value as MasteryLevel)) {
+    throw new MovementValidationError('Le niveau de maitrise est invalide.');
+  }
 }
 
 function parseVideoSource(value: unknown): VideoSource {

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type {
+  MasteryLevel,
   Movement,
   SchemaImageUpdate,
   UpdateMovementInput,
   VideoSource,
   VideoUpdateSource,
 } from '../model';
+import { MASTERY_LEVELS } from '../model';
 
 type EditVideoDraft =
   | { kind: 'external-url'; url: string }
@@ -29,6 +31,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
   const [name, setName] = useState('');
   const [level, setLevel] = useState('');
   const [notes, setNotes] = useState('');
+  const [mastery, setMastery] = useState<MasteryLevel | ''>('');
   const [schemaSlots, setSchemaSlots] = useState<(SchemaImageUpdate | undefined)[]>([]);
   const [video, setVideo] = useState<EditVideoDraft>();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -57,6 +60,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
         setName(loadedMovement.name);
         setLevel(String(loadedMovement.level));
         setNotes(loadedMovement.notes);
+        setMastery(loadedMovement.mastery ?? '');
         setSchemaSlots(loadedMovement.schemaImagePaths.map((path) => ({ kind: 'existing', path })));
         setVideo(toEditVideoDraft(loadedMovement.video));
       },
@@ -93,6 +97,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
         name,
         level: Number(level) as Movement['level'],
         notes,
+        ...(mastery ? { mastery } : {}),
         schemaImages: schemaSlots.filter(isSchemaImageUpdate),
         ...(videoSource ? { video: videoSource } : {}),
       });
@@ -163,6 +168,22 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
             onChange={(event) => setNotes(event.target.value)}
           />
           {errors.notes && <p className="field-error">{errors.notes}</p>}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="edit-movement-mastery">Maitrise</label>
+          <select
+            id="edit-movement-mastery"
+            value={mastery}
+            onChange={(event) => setMastery(event.target.value as MasteryLevel | '')}
+          >
+            <option value="">Aucune valeur</option>
+            {MASTERY_LEVELS.map((value) => (
+              <option value={value} key={value}>
+                {value}
+              </option>
+            ))}
+          </select>
         </div>
 
         <EditSchemaEditor slots={schemaSlots} onChange={setSchemaSlots} error={errors.schema} />

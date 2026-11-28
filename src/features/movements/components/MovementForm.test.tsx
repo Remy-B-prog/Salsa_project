@@ -96,6 +96,21 @@ describe('MovementForm', () => {
     });
   });
 
+  it('saves the selected optional mastery level', async () => {
+    const { onSave } = renderForm();
+    fillMovementDetails();
+
+    expect(screen.getByLabelText('Maitrise')).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Maitrise'), {
+      target: { value: 'à perfectionner' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le mouvement' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ mastery: 'à perfectionner' }));
+    });
+  });
+
   it('saves a movement with eight images and navigates to its future detail route', async () => {
     stubObjectUrls();
     const { onSave, onCreated } = renderForm();

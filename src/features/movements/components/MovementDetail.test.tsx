@@ -84,6 +84,20 @@ describe('MovementDetail', () => {
     );
   });
 
+  it('shows mastery only when the movement has a value', async () => {
+    renderDetail({ ...movement, mastery: 'à travailler', schemaImagePaths: [] });
+
+    const tag = await screen.findByText('à travailler');
+    expect(tag).toHaveClass('mastery-tag');
+    expect(screen.queryByRole('heading', { name: 'Maitrise' })).not.toBeInTheDocument();
+
+    cleanup();
+    renderDetail({ ...movement, schemaImagePaths: [] });
+
+    expect(await screen.findByRole('heading', { name: 'Cross body lead' })).toBeInTheDocument();
+    expect(screen.queryByTitle('Maitrise')).not.toBeInTheDocument();
+  });
+
   it('opens a schema image in an accessible lightbox and restores focus when it closes', async () => {
     stubObjectUrlApi();
     renderDetail(movement);

@@ -6,6 +6,7 @@
 
 Un mouvement enregistre contient son identifiant, son nom, son niveau de 1 a 4, ses notes, la date de creation et ses supports visuels :
 
+- `mastery` est facultatif et prend exactement l'une des valeurs `A apprendre`, `à travailler`, `à perfectionner` ou `maitrisé` ;
 - `schemaImagePaths` est vide ou contient huit chemins d'images ordonnees ;
 - `video` est soit une URL externe `http` ou `https`, soit le chemin et le type MIME d'un fichier video local.
 
@@ -17,6 +18,7 @@ Le type `CreateMovementInput` accepte des objets `File` pour les medias a import
 
 - un nom ou des notes vides ;
 - un niveau en dehors de 1 a 4 ;
+- une valeur de maitrise inconnue ;
 - un schema qui ne contient pas exactement huit images ;
 - une URL video qui n'utilise pas `http` ou `https` ;
 - un fichier local dont le type MIME ne commence pas par `video/`.
@@ -24,6 +26,8 @@ Le type `CreateMovementInput` accepte des objets `File` pour les medias a import
 Le schema et la video sont facultatifs. Une fiche peut etre enregistree sans media local ni URL externe.
 
 `parseMovement` applique ces regles aux fiches lues depuis `library.json` avant de les retourner a l'interface.
+
+L'absence de `mastery` est valide, y compris pour les fiches existantes. Aucun niveau n'est attribue automatiquement ; une modification qui efface la maitrise omet la propriete dans `library.json`. Changer uniquement la maitrise conserve les references et fichiers medias existants.
 
 ## Depot local
 

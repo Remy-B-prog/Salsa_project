@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LEVELS, type CreateMovementInput, type Level, type Movement } from '../model';
+import {
+  LEVELS,
+  MASTERY_LEVELS,
+  type CreateMovementInput,
+  type Level,
+  type MasteryLevel,
+  type Movement,
+} from '../model';
 import { SchemaEditor } from './SchemaEditor';
 import { type DraftVideoSource, VideoSourceEditor } from './VideoSourceEditor';
 
@@ -16,6 +23,7 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
   const [name, setName] = useState('');
   const [level, setLevel] = useState('');
   const [notes, setNotes] = useState('');
+  const [mastery, setMastery] = useState<MasteryLevel | ''>('');
   const [schemaImages, setSchemaImages] = useState<File[]>([]);
   const [video, setVideo] = useState<DraftVideoSource>();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -39,6 +47,7 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
         name,
         level: Number(level) as Level,
         notes,
+        ...(mastery ? { mastery } : {}),
         schemaImages,
         ...(inputVideo ? { video: inputVideo } : {}),
       });
@@ -119,6 +128,22 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
               {errors.notes}
             </p>
           )}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="movement-mastery">Maitrise</label>
+          <select
+            id="movement-mastery"
+            value={mastery}
+            onChange={(event) => setMastery(event.target.value as MasteryLevel | '')}
+          >
+            <option value="">Aucune valeur</option>
+            {MASTERY_LEVELS.map((value) => (
+              <option value={value} key={value}>
+                {value}
+              </option>
+            ))}
+          </select>
         </div>
 
         <SchemaEditor error={errors.schema} onChange={setSchemaImages} />
