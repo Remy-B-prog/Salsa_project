@@ -40,7 +40,7 @@ export async function createLibraryFromPicker(): Promise<LibraryConnection> {
 
   try {
     const library = await initializeLibrary(directory);
-    await rememberDirectory(directory);
+    rememberDirectory(directory);
 
     return { directory, library };
   } catch (error) {
@@ -54,6 +54,10 @@ export async function openLibraryFromPicker(): Promise<LibraryConnection> {
 }
 
 export async function restoreSavedLibrary(): Promise<LibraryConnection | null> {
+  if (!supportsLocalLibrary()) {
+    return null;
+  }
+
   try {
     const directory = await loadLibraryDirectory();
 
@@ -65,6 +69,13 @@ export async function restoreSavedLibrary(): Promise<LibraryConnection | null> {
   } catch {
     return null;
   }
+}
+
+export function supportsLocalLibrary(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof (window as DirectoryPickerWindow).showDirectoryPicker === 'function'
+  );
 }
 
 export async function requestReadWritePermission(
@@ -94,7 +105,7 @@ async function openConnectedLibrary(
     }
 
     const library = await resumePendingMediaCleanups(directory);
-    await rememberDirectory(directory);
+    rememberDirectory(directory);
 
     return { directory, library };
   } catch (error) {
@@ -123,12 +134,10 @@ async function pickDirectory(): Promise<FileSystemDirectoryHandle> {
   }
 }
 
-async function rememberDirectory(directory: FileSystemDirectoryHandle): Promise<void> {
-  try {
-    await saveLibraryDirectory(directory);
-  } catch {
+function rememberDirectory(directory: FileSystemDirectoryHandle): void {
+  void saveLibraryDirectory(directory).catch(() => {
     // The folder remains connected for this session even if the optional cache fails.
-  }
+  });
 }
 
 function mapStorageError(error: unknown): Error {

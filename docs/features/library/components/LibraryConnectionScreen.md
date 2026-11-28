@@ -24,3 +24,4 @@ Le composant reste presentiel : il affiche les informations et transmet les clic
 - Le bouton `Ouvrir une bibliotheque` appelle `onOpen`.
 - Une erreur recue dans `error` est exposee avec le role accessible `alert`.
 - Le composant rappelle la compatibilite Chrome et Edge sur ordinateur.
+- Sans selecteur de dossier, il affiche un message avec le role `alert` et desactive les deux actions.

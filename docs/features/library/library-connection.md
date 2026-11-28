@@ -13,6 +13,8 @@ Au premier lancement, l'application affiche deux actions :
 
 Le selecteur de dossier est toujours appele apres un clic utilisateur, ce qui est impose par le navigateur.
 
+Si le navigateur ne propose pas ce selecteur, l'ecran affiche la compatibilite requise et desactive les deux actions.
+
 ## Permissions
 
 Avant de creer ou ouvrir une bibliotheque, l'application verifie puis demande l'autorisation de lecture et ecriture du dossier.
@@ -27,6 +29,8 @@ Le handle du dossier est memorise dans IndexedDB, uniquement pour faciliter l'ou
 - Le dossier local reste la source de verite.
 - Si les donnees du navigateur sont effacees, le handle peut etre oublie mais les fichiers restent dans le dossier.
 - L'utilisateur choisit alors `Ouvrir une bibliotheque` pour reconnecter ce dossier.
+
+La restauration automatique est tentee uniquement si le navigateur prend en charge le selecteur de dossier. Si elle ne repond pas sous 5 secondes, `App.tsx` affiche l'ecran de connexion et propose une ouverture manuelle. Une restauration tardive ne remplace pas cet ecran. La sauvegarde du handle dans IndexedDB est facultative et ne bloque pas la creation ou l'ouverture du dossier.
 
 ## Modules
 

@@ -27,18 +27,39 @@ function App() {
   const [state, setState] = useState<AppState>({ status: 'loading' });
 
   useEffect(() => {
-    let isMounted = true;
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      active = false;
+      setState({
+        status: 'disconnected',
+        error:
+          'La reconnexion automatique prend trop de temps. Ouvrez votre bibliotheque manuellement.',
+      });
+    }, 5000);
 
-    void restoreSavedLibrary().then((connection) => {
-      if (!isMounted) {
-        return;
-      }
+    void restoreSavedLibrary()
+      .then((connection) => {
+        if (!active) {
+          return;
+        }
 
-      setState(connection ? { status: 'connected', connection } : { status: 'disconnected' });
-    });
+        active = false;
+        window.clearTimeout(timeout);
+        setState(connection ? { status: 'connected', connection } : { status: 'disconnected' });
+      })
+      .catch(() => {
+        if (!active) {
+          return;
+        }
+
+        active = false;
+        window.clearTimeout(timeout);
+        setState({ status: 'disconnected' });
+      });
 
     return () => {
-      isMounted = false;
+      active = false;
+      window.clearTimeout(timeout);
     };
   }, []);
 

@@ -1,3 +1,5 @@
+import { supportsLocalLibrary } from '../libraryConnection';
+
 type LibraryConnectionScreenProps = {
   error?: string;
   onCreate: () => void;
@@ -5,6 +7,8 @@ type LibraryConnectionScreenProps = {
 };
 
 export function LibraryConnectionScreen({ error, onCreate, onOpen }: LibraryConnectionScreenProps) {
+  const supported = supportsLocalLibrary();
+
   return (
     <main className="connection-shell">
       <section className="connection-card" aria-labelledby="connection-title">
@@ -15,17 +19,18 @@ export function LibraryConnectionScreen({ error, onCreate, onOpen }: LibraryConn
           resteront dans ce dossier, meme apres un nettoyage du navigateur.
         </p>
 
-        {error ? (
+        {error || !supported ? (
           <p className="connection-error" role="alert">
-            {error}
+            {error ??
+              'Ce navigateur ne permet pas l acces aux dossiers. Ouvrez l application dans Chrome ou Edge sur ordinateur.'}
           </p>
         ) : null}
 
         <div className="connection-actions">
-          <button type="button" className="add-button" onClick={onCreate}>
+          <button type="button" className="add-button" onClick={onCreate} disabled={!supported}>
             Creer une bibliotheque
           </button>
-          <button type="button" className="secondary-button" onClick={onOpen}>
+          <button type="button" className="secondary-button" onClick={onOpen} disabled={!supported}>
             Ouvrir une bibliotheque
           </button>
         </div>

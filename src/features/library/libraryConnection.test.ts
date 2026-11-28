@@ -1,5 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { requestReadWritePermission } from './libraryConnection';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createLibraryFromPicker, requestReadWritePermission } from './libraryConnection';
+import * as libraryHandleStore from './libraryHandleStore';
+import { createMemoryDirectory } from './test/createMemoryDirectory';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 function createDirectoryWithPermission(
   currentPermission: PermissionState,
@@ -25,6 +32,20 @@ function createDirectoryWithPermission(
 }
 
 describe('library connection', () => {
+  it('connects even when saving the optional directory handle never completes', async () => {
+    const directory = createMemoryDirectory();
+    Object.assign(directory.handle, { queryPermission: vi.fn().mockResolvedValue('granted') });
+    vi.stubGlobal('showDirectoryPicker', vi.fn().mockResolvedValue(directory.handle));
+    vi.spyOn(libraryHandleStore, 'saveLibraryDirectory').mockImplementation(
+      () => new Promise(() => {}),
+    );
+
+    const connection = await createLibraryFromPicker();
+
+    expect(connection.library.movements).toEqual([]);
+    expect(directory.readFile('library.json')).toBeDefined();
+  });
+
   it('uses an existing read-write permission without prompting again', async () => {
     const connection = createDirectoryWithPermission('granted');
 

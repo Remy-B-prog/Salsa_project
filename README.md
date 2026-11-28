@@ -6,7 +6,7 @@ Application web locale pour conserver et consulter une bibliotheque personnelle 
 
 - Node.js 22 ou une version LTS recente.
 - npm.
-- Chrome ou Edge sur ordinateur pour les futures fonctions de bibliotheque locale.
+- Chrome ou Edge sur ordinateur pour acceder a la bibliotheque locale.
 
 Verifier les outils installes :
 

@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LibraryConnectionScreen } from './LibraryConnectionScreen';
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('LibraryConnectionScreen', () => {
   it('calls the creation and opening actions from their buttons', () => {
+    vi.stubGlobal('showDirectoryPicker', vi.fn());
     const onCreate = vi.fn();
     const onOpen = vi.fn();
 
