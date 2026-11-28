@@ -19,7 +19,7 @@ Every contribution starts from `main` on a dedicated branch and is merged throug
 
 After a pull request is merged to `main`, the release workflow runs formatting, linting, tests, and the build. It only runs `semantic-release` after every check succeeds. When a release is required, `semantic-release` updates `package.json` and `package-lock.json`, commits the version, creates the `vMAJOR.MINOR.PATCH` tag, and publishes the GitHub release with generated notes. It never publishes to npm.
 
-GitHub Pages runs after the release workflow and checks out the latest `main`, so the deployed footer always contains the generated version.
+GitHub Pages deploys after successful quality checks on `main`, even when the release job fails. It also deploys after a successful release workflow to pick up the generated version commit from `main`.
 
 ## Recovery
 
