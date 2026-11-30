@@ -4,12 +4,14 @@ import type {
   HandTag,
   MasteryLevel,
   Movement,
+  MovementTimeStep,
   SchemaImageUpdate,
   UpdateMovementInput,
   VideoSource,
   VideoUpdateSource,
 } from '../model';
 import { HAND_TAGS, MASTERY_LEVELS } from '../model';
+import { TimeStepsEditor } from './TimeStepsEditor';
 
 type EditVideoDraft =
   | { kind: 'external-url'; url: string }
@@ -34,6 +36,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
   const [notes, setNotes] = useState('');
   const [mastery, setMastery] = useState<MasteryLevel | ''>('');
   const [handTag, setHandTag] = useState<HandTag | ''>('');
+  const [timeSteps, setTimeSteps] = useState<MovementTimeStep[]>([]);
   const [schemaSlots, setSchemaSlots] = useState<(SchemaImageUpdate | undefined)[]>([]);
   const [video, setVideo] = useState<EditVideoDraft>();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -64,6 +67,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
         setNotes(loadedMovement.notes);
         setMastery(loadedMovement.mastery ?? '');
         setHandTag(loadedMovement.handTag ?? '');
+        setTimeSteps(loadedMovement.timeSteps ?? []);
         setSchemaSlots(loadedMovement.schemaImagePaths.map((path) => ({ kind: 'existing', path })));
         setVideo(toEditVideoDraft(loadedMovement.video));
       },
@@ -96,12 +100,14 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
 
     try {
       const videoSource = toVideoUpdateSource(video);
+      const filledTimeSteps = timeSteps.filter((step) => step.description.trim());
       const updatedMovement = await onSave(movement.id, {
         name,
         level: Number(level) as Movement['level'],
         notes,
         ...(mastery ? { mastery } : {}),
         ...(handTag ? { handTag } : {}),
+        ...(filledTimeSteps.length ? { timeSteps: filledTimeSteps } : {}),
         schemaImages: schemaSlots.filter(isSchemaImageUpdate),
         ...(videoSource ? { video: videoSource } : {}),
       });
@@ -206,6 +212,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
           </select>
         </div>
 
+        <TimeStepsEditor value={timeSteps} onChange={setTimeSteps} />
         <EditSchemaEditor slots={schemaSlots} onChange={setSchemaSlots} error={errors.schema} />
         <EditVideoSource value={video} onChange={setVideo} error={errors.video} />
 

@@ -136,6 +136,76 @@ describe('MovementEditForm', () => {
     });
   });
 
+  it('edits and removes time descriptions without changing media, notes or tags', async () => {
+    const initialMovement: Movement = {
+      ...movement,
+      mastery: 'à travailler',
+      handTag: 'main en face',
+      timeSteps: [
+        { time: 1, description: 'Prepare.' },
+        { time: 18, description: 'Finish.' },
+      ],
+    };
+    const { onSave } = renderForm(initialMovement);
+
+    expect(await screen.findByLabelText('Temps 1')).toHaveValue('Prepare.');
+    expect(screen.getByLabelText('Temps 18')).toHaveValue('Finish.');
+    fireEvent.change(screen.getByLabelText('Temps 1'), { target: { value: 'Step forward.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer le temps 18' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
+    fireEvent.change(screen.getByLabelText('Temps 2'), { target: { value: 'Step back.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(movement.id, {
+        name: movement.name,
+        level: movement.level,
+        notes: movement.notes,
+        mastery: 'à travailler',
+        handTag: 'main en face',
+        timeSteps: [
+          { time: 1, description: 'Step forward.' },
+          { time: 2, description: 'Step back.' },
+        ],
+        schemaImages: movement.schemaImagePaths.map((path) => ({ kind: 'existing', path })),
+        video: movement.video,
+      });
+    });
+  });
+
+  it('can clear the last description without adding a default to an existing movement', async () => {
+    const { onSave } = renderForm({
+      ...movement,
+      schemaImagePaths: [],
+      timeSteps: [{ time: 18, description: 'Finish.' }],
+    });
+
+    expect(await screen.findByLabelText('Temps 18')).toHaveValue('Finish.');
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer le temps 18' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][1]).not.toHaveProperty('timeSteps');
+  });
+
+  it('stops offering new times after all 18 have been added', async () => {
+    renderForm({
+      ...movement,
+      schemaImagePaths: [],
+      timeSteps: Array.from({ length: 17 }, (_, index) => ({
+        time: index + 1,
+        description: `Step ${index + 1}`,
+      })),
+    });
+
+    expect(await screen.findByLabelText('Temps 1')).toBeInTheDocument();
+    expect(screen.getByLabelText('Temps a ajouter')).toHaveValue('18');
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
+
+    expect(screen.getByLabelText('Temps 18')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ajouter un temps' })).not.toBeInTheDocument();
+  });
+
   it('replaces selected schema images and a local video', async () => {
     const localMovement: Movement = {
       ...movement,

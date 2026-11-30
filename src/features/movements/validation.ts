@@ -7,6 +7,7 @@ import {
   type Level,
   type MasteryLevel,
   type Movement,
+  type MovementTimeStep,
   type VideoSource,
 } from './model';
 
@@ -32,6 +33,7 @@ export function validateCreateMovement(input: CreateMovementInput): void {
 
   validateMastery(input.mastery);
   validateHandTag(input.handTag);
+  parseTimeSteps(input.timeSteps);
 
   const schemaImages = input.schemaImages ?? [];
 
@@ -62,7 +64,18 @@ export function parseMovement(value: unknown): Movement {
     throw new MovementValidationError('Un mouvement enregistre est invalide.');
   }
 
-  const { id, name, level, notes, mastery, handTag, schemaImagePaths, video, createdAt } = value;
+  const {
+    id,
+    name,
+    level,
+    notes,
+    mastery,
+    handTag,
+    timeSteps,
+    schemaImagePaths,
+    video,
+    createdAt,
+  } = value;
 
   if (
     typeof id !== 'string' ||
@@ -82,6 +95,7 @@ export function parseMovement(value: unknown): Movement {
   const parsedVideo = video === undefined ? undefined : parseVideoSource(video);
   validateMastery(mastery);
   validateHandTag(handTag);
+  const parsedTimeSteps = parseTimeSteps(timeSteps);
 
   return {
     id,
@@ -90,6 +104,7 @@ export function parseMovement(value: unknown): Movement {
     notes,
     ...(mastery !== undefined ? { mastery } : {}),
     ...(handTag !== undefined ? { handTag } : {}),
+    ...(parsedTimeSteps.length ? { timeSteps: parsedTimeSteps } : {}),
     schemaImagePaths,
     ...(parsedVideo ? { video: parsedVideo } : {}),
     createdAt,
@@ -106,6 +121,44 @@ export function validateHandTag(value: unknown): asserts value is HandTag | unde
   if (value !== undefined && !HAND_TAGS.includes(value as HandTag)) {
     throw new MovementValidationError('Le tag de mains est invalide.');
   }
+}
+
+export function parseTimeSteps(value: unknown): MovementTimeStep[] {
+  if (value === undefined) {
+    return [];
+  }
+
+  if (!Array.isArray(value) || value.length > 18) {
+    throw new MovementValidationError('Les temps du mouvement sont invalides.');
+  }
+
+  const seenTimes = new Set<number>();
+  const steps: MovementTimeStep[] = [];
+
+  for (const step of value) {
+    if (!isRecord(step)) {
+      throw new MovementValidationError('Les temps du mouvement sont invalides.');
+    }
+
+    const { time, description } = step;
+
+    if (
+      typeof time !== 'number' ||
+      !Number.isInteger(time) ||
+      time < 1 ||
+      time > 18 ||
+      typeof description !== 'string' ||
+      !description.trim() ||
+      seenTimes.has(time)
+    ) {
+      throw new MovementValidationError('Les temps du mouvement sont invalides.');
+    }
+
+    seenTimes.add(time);
+    steps.push({ time, description: description.trim() });
+  }
+
+  return steps.sort((a, b) => a.time - b.time);
 }
 
 function parseVideoSource(value: unknown): VideoSource {

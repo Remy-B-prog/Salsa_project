@@ -117,6 +117,34 @@ describe('MovementDetail', () => {
     expect(screen.queryByTitle('Maitrise')).not.toBeInTheDocument();
   });
 
+  it('shows only described times in numeric order independently of the eight-image schema', async () => {
+    renderDetail({
+      ...movement,
+      schemaImagePaths: [],
+      timeSteps: [
+        { time: 1, description: 'Pied droit devant.' },
+        { time: 18, description: 'Pied droit derriere.' },
+      ],
+    });
+
+    const title = await screen.findByRole('heading', { name: 'Description temps par temps' });
+    const section = title.closest('section');
+    expect(section).not.toBeNull();
+    const entries = within(section as HTMLElement).getAllByRole('listitem');
+    expect(entries.map((item) => item.textContent)).toEqual([
+      'Temps 1Pied droit devant.',
+      'Temps 18Pied droit derriere.',
+    ]);
+    expect(screen.queryByRole('heading', { name: 'Schema' })).not.toBeInTheDocument();
+
+    cleanup();
+    renderDetail({ ...movement, schemaImagePaths: [] });
+    expect(await screen.findByRole('heading', { name: 'Cross body lead' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Description temps par temps' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('opens a schema image in an accessible lightbox and restores focus when it closes', async () => {
     stubObjectUrlApi();
     renderDetail(movement);

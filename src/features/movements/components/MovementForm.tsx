@@ -9,8 +9,10 @@ import {
   type Level,
   type MasteryLevel,
   type Movement,
+  type MovementTimeStep,
 } from '../model';
 import { SchemaEditor } from './SchemaEditor';
+import { TimeStepsEditor } from './TimeStepsEditor';
 import { type DraftVideoSource, VideoSourceEditor } from './VideoSourceEditor';
 
 type FormErrors = Partial<Record<'name' | 'level' | 'notes' | 'schema' | 'video' | 'form', string>>;
@@ -27,6 +29,7 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
   const [notes, setNotes] = useState('');
   const [mastery, setMastery] = useState<MasteryLevel | ''>('');
   const [handTag, setHandTag] = useState<HandTag | ''>('');
+  const [timeSteps, setTimeSteps] = useState<MovementTimeStep[]>([]);
   const [schemaImages, setSchemaImages] = useState<File[]>([]);
   const [video, setVideo] = useState<DraftVideoSource>();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -46,12 +49,14 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
 
     try {
       const inputVideo = toVideoInput(video);
+      const filledTimeSteps = timeSteps.filter((step) => step.description.trim());
       const movement = await onSave({
         name,
         level: Number(level) as Level,
         notes,
         ...(mastery ? { mastery } : {}),
         ...(handTag ? { handTag } : {}),
+        ...(filledTimeSteps.length ? { timeSteps: filledTimeSteps } : {}),
         schemaImages,
         ...(inputVideo ? { video: inputVideo } : {}),
       });
@@ -166,6 +171,7 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
           </select>
         </div>
 
+        <TimeStepsEditor value={timeSteps} onChange={setTimeSteps} />
         <SchemaEditor error={errors.schema} onChange={setSchemaImages} />
         <VideoSourceEditor error={errors.video} value={video} onChange={setVideo} />
 

@@ -106,6 +106,39 @@ const invalidInputs: { name: string; input: CreateMovementInput; message: string
     },
     message: 'Le tag de mains est invalide.',
   },
+  {
+    name: 'does not accept a time outside the range 1 to 18',
+    input: {
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the timing.',
+      timeSteps: [{ time: 19, description: 'Too late' }],
+    },
+    message: 'Les temps du mouvement sont invalides.',
+  },
+  {
+    name: 'does not accept a duplicate time',
+    input: {
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the timing.',
+      timeSteps: [
+        { time: 1, description: 'Step forward' },
+        { time: 1, description: 'Step back' },
+      ],
+    },
+    message: 'Les temps du mouvement sont invalides.',
+  },
+  {
+    name: 'does not accept an empty time description',
+    input: {
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the timing.',
+      timeSteps: [{ time: 1, description: '  ' }],
+    },
+    message: 'Les temps du mouvement sont invalides.',
+  },
 ];
 
 function createRepository(directory: FileSystemDirectoryHandle) {
@@ -228,6 +261,134 @@ describe('file system movement repository', () => {
     expect(directory.hasDirectory('images/cross-body-lead')).toBe(false);
     expect(directory.hasDirectory('videos/cross-body-lead')).toBe(false);
     await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+  });
+
+  it('persists sparse descriptions in numeric time order independently of the schema', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+
+    const movement = await repository.create({
+      name: 'Inside turn',
+      level: 2,
+      notes: 'Keep the connection.',
+      timeSteps: [
+        { time: 18, description: ' Finish the turn. ' },
+        { time: 1, description: ' Step forward. ' },
+      ],
+    });
+
+    expect(movement.timeSteps).toEqual([
+      { time: 1, description: 'Step forward.' },
+      { time: 18, description: 'Finish the turn.' },
+    ]);
+    expect(movement.schemaImagePaths).toEqual([]);
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+    await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+  });
+
+  it('updates and removes time descriptions without changing existing media or tags', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({
+      name: 'Inside turn',
+      level: 2,
+      notes: 'Keep the connection.',
+      mastery: 'à travailler',
+      handTag: 'main en face',
+      timeSteps: [{ time: 1, description: 'Prepare.' }],
+      schemaImages,
+    });
+    const existingImages = movement.schemaImagePaths.map((path) => ({
+      kind: 'existing' as const,
+      path,
+    }));
+
+    const updated = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      mastery: movement.mastery,
+      handTag: movement.handTag,
+      timeSteps: [
+        { time: 18, description: 'Finish.' },
+        { time: 1, description: 'Start.' },
+      ],
+      schemaImages: existingImages,
+    });
+
+    expect(updated.timeSteps).toEqual([
+      { time: 1, description: 'Start.' },
+      { time: 18, description: 'Finish.' },
+    ]);
+    expect(updated.mastery).toBe(movement.mastery);
+    expect(updated.handTag).toBe(movement.handTag);
+    expect(directory.readFile('images/cross-body-lead/1.png')).toBe('image-1');
+
+    const cleared = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      mastery: movement.mastery,
+      handTag: movement.handTag,
+      schemaImages: existingImages,
+    });
+
+    expect(cleared).not.toHaveProperty('timeSteps');
+    expect(directory.readFile('images/cross-body-lead/1.png')).toBe('image-1');
+    expect((await openLibrary(directory.handle)).movements).toEqual([cleared]);
+  });
+
+  it('keeps a legacy movement without time descriptions unchanged on update', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({ name: 'Basic step', level: 1, notes: 'Keep time.' });
+
+    const updated = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: 'Keep the rhythm.',
+    });
+
+    expect(updated).not.toHaveProperty('timeSteps');
+    await expect(repository.getById(movement.id)).resolves.toEqual(updated);
+  });
+
+  it.each([
+    { timeSteps: [{ time: 0, description: 'Too early' }] },
+    { timeSteps: [{ time: 1.5, description: 'Between counts' }] },
+    {
+      timeSteps: [
+        { time: 1, description: 'Ready' },
+        { time: 1, description: 'Duplicate' },
+      ],
+    },
+    { timeSteps: [{ time: 1, description: '' }] },
+  ])('rejects invalid time descriptions on update and reading', async ({ timeSteps }) => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({ name: 'Basic step', level: 1, notes: 'Keep time.' });
+
+    await expect(
+      repository.update(movement.id, {
+        name: movement.name,
+        level: movement.level,
+        notes: movement.notes,
+        timeSteps,
+      }),
+    ).rejects.toThrow('Les temps du mouvement sont invalides.');
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+
+    directory.writeFile(
+      'library.json',
+      JSON.stringify({ version: 1, movements: [{ ...movement, timeSteps }] }),
+    );
+    await expect(repository.getById(movement.id)).rejects.toThrow(
+      'Les temps du mouvement sont invalides.',
+    );
   });
 
   it('persists one mastery level and removes it without touching existing media', async () => {

@@ -122,6 +122,20 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
         <p className="movement-notes">{movement.notes}</p>
       </section>
 
+      {movement.timeSteps?.length ? (
+        <section className="detail-section" aria-labelledby="time-steps-title">
+          <h2 id="time-steps-title">Description temps par temps</h2>
+          <ul className="time-step-list">
+            {movement.timeSteps.map((step) => (
+              <li key={step.time}>
+                <strong>Temps {step.time}</strong>
+                <p>{step.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <SchemaViewer imagePaths={movement.schemaImagePaths} loadMedia={loadMedia} />
       {movement.video && <MovementVideo source={movement.video} loadMedia={loadMedia} />}
 

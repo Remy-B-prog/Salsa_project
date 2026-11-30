@@ -128,6 +128,38 @@ describe('MovementForm', () => {
     });
   });
 
+  it('saves only filled descriptions for times 1 and 18 without requiring intervening times', async () => {
+    const { onSave } = renderForm();
+    fillMovementDetails();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
+    fireEvent.change(screen.getByLabelText('Temps 1'), {
+      target: { value: 'Pied droit devant, main droite en l air.' },
+    });
+    fireEvent.change(screen.getByLabelText('Temps a ajouter'), { target: { value: '18' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
+    fireEvent.change(screen.getByLabelText('Temps 18'), {
+      target: { value: 'Pied droit derriere.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
+    expect(screen.getByLabelText('Temps 2')).toHaveValue('');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le mouvement' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith({
+        name: 'Cross body lead',
+        level: 2,
+        notes: 'Guide the follower across the line.',
+        timeSteps: [
+          { time: 1, description: 'Pied droit devant, main droite en l air.' },
+          { time: 18, description: 'Pied droit derriere.' },
+        ],
+        schemaImages: [],
+      });
+    });
+  });
+
   it('saves a movement with eight images and navigates to its future detail route', async () => {
     stubObjectUrls();
     const { onSave, onCreated } = renderForm();

@@ -21,6 +21,7 @@ import type {
 import {
   MovementValidationError,
   parseMovement,
+  parseTimeSteps,
   validateCreateMovement,
   validateHandTag,
   validateMastery,
@@ -61,6 +62,7 @@ export class FileSystemMovementRepository implements MovementRepository {
       notes: input.notes.trim(),
       ...(input.mastery !== undefined ? { mastery: input.mastery } : {}),
       ...(input.handTag !== undefined ? { handTag: input.handTag } : {}),
+      ...(input.timeSteps?.length ? { timeSteps: parseTimeSteps(input.timeSteps) } : {}),
       schemaImagePaths,
       ...(video ? { video } : {}),
       createdAt: this.now(),
@@ -157,6 +159,7 @@ export class FileSystemMovementRepository implements MovementRepository {
         notes: input.notes.trim(),
         ...(input.mastery !== undefined ? { mastery: input.mastery } : {}),
         ...(input.handTag !== undefined ? { handTag: input.handTag } : {}),
+        ...(input.timeSteps?.length ? { timeSteps: parseTimeSteps(input.timeSteps) } : {}),
         schemaImagePaths,
         ...(video ? { video } : {}),
         createdAt: previousMovement.createdAt,
@@ -226,6 +229,7 @@ function validateUpdateMovement(input: UpdateMovementInput): void {
 
   validateMastery(input.mastery);
   validateHandTag(input.handTag);
+  parseTimeSteps(input.timeSteps);
 
   const schemaImages = input.schemaImages ?? [];
 

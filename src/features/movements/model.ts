@@ -19,6 +19,8 @@ export const HAND_TAGS = [
 
 export type HandTag = (typeof HAND_TAGS)[number];
 
+export type MovementTimeStep = { time: number; description: string };
+
 export type VideoSource =
   { kind: 'external-url'; url: string } | { kind: 'local-file'; path: string; mimeType: string };
 
@@ -29,6 +31,7 @@ export type Movement = {
   notes: string;
   mastery?: MasteryLevel;
   handTag?: HandTag;
+  timeSteps?: MovementTimeStep[];
   schemaImagePaths: string[];
   video?: VideoSource;
   createdAt: string;
@@ -40,6 +43,7 @@ export type CreateMovementInput = {
   notes: string;
   mastery?: MasteryLevel;
   handTag?: HandTag;
+  timeSteps?: MovementTimeStep[];
   schemaImages?: File[];
   video?: { kind: 'external-url'; url: string } | { kind: 'local-file'; file: File };
 };
@@ -58,6 +62,7 @@ export type UpdateMovementInput = {
   notes: string;
   mastery?: MasteryLevel;
   handTag?: HandTag;
+  timeSteps?: MovementTimeStep[];
   schemaImages?: SchemaImageUpdate[];
   video?: VideoUpdateSource;
 };
