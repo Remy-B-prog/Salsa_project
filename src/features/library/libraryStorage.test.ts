@@ -85,4 +85,50 @@ describe('library storage', () => {
     });
     expect(directory.hasDirectory('images/move-1')).toBe(false);
   });
+
+  it('retains the weekly selection when retrying media cleanups', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const images = await directory.handle.getDirectoryHandle(IMAGES_DIRECTORY_NAME);
+    const movement = await images.getDirectoryHandle('move-1', { create: true });
+    await movement.getFileHandle('1.png', { create: true });
+    const weeklyRevisions = {
+      current: { weekId: '2026-10-23', movementIds: ['move-1'] },
+      previous: { weekId: '2026-10-16', movementIds: [] },
+    };
+    await writeLibrary(directory.handle, {
+      version: 1,
+      movements: [],
+      weeklyRevisions,
+      pendingMediaCleanups: [{ paths: ['images/move-1'] }],
+    });
+
+    await expect(resumePendingMediaCleanups(directory.handle)).resolves.toEqual({
+      version: 1,
+      movements: [],
+      weeklyRevisions,
+    });
+    await expect(openLibrary(directory.handle)).resolves.toEqual({
+      version: 1,
+      movements: [],
+      weeklyRevisions,
+    });
+  });
+
+  it.each([
+    { current: { weekId: '2026-10-22', movementIds: [] } },
+    { current: { weekId: '2026-10-23', movementIds: ['move-1', 'move-1'] } },
+    {
+      current: { weekId: '2026-10-23', movementIds: [] },
+      previous: { weekId: '2026-10-09', movementIds: [] },
+    },
+  ])('rejects an invalid saved weekly selection', async (weeklyRevisions) => {
+    const directory = createMemoryDirectory();
+    directory.writeFile(
+      LIBRARY_FILE_NAME,
+      JSON.stringify({ version: 1, movements: [], weeklyRevisions }),
+    );
+
+    await expect(openLibrary(directory.handle)).rejects.toMatchObject({ code: 'invalid-library' });
+  });
 });

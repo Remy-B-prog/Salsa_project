@@ -32,6 +32,8 @@ Le module valide que le fichier contient la version attendue et un tableau `move
 
 Un fichier peut aussi contenir `pendingMediaCleanups`, une liste interne de chemins locaux a supprimer. Cette liste est absente tant qu'aucun nettoyage n'est en attente.
 
+La proposition de revision est enregistree dans le champ facultatif `weeklyRevisions` : une periode courante `{ weekId, movementIds }` et eventuellement la periode precedente. Le module valide les vendredis, l'ordre des periodes et les listes d'au plus dix identifiants distincts. La proposition, meme vide, est conservee lorsque la bibliotheque est relue, sauvegardee ou que des medias en attente sont nettoyes. Voir [Proposition hebdomadaire](../revisions/weekly-proposal.md).
+
 ## API
 
 ### `initializeLibrary(directory)`
@@ -74,6 +76,7 @@ Les tests sont dans `src/features/library/libraryStorage.test.ts`. Ils couvrent 
 - le rejet d'un fichier invalide ;
 - l'ecriture de la sauvegarde avant le fichier principal.
 - la reprise d'un nettoyage de medias en attente.
+- la validation et la conservation d'une proposition hebdomadaire lors du nettoyage des medias.
 
 Executer les tests avec :
 

@@ -21,5 +21,6 @@ Le composant presente les quatre niveaux de salsa et le nombre total de mouvemen
 - Affiche les niveaux 1 a 4.
 - Affiche le nombre de mouvements avec le pluriel adapte.
 - Les cartes de niveau lient vers `#/levels/1` a `#/levels/4`.
+- Un lien `Revisions` place au-dessus du choix des niveaux ouvre la page hebdomadaire `#/revisions` sans afficher la proposition sur l'accueil.
 - Le bouton `Ajouter un mouvement` lie vers `#/movements/new`, dont le formulaire sera implemente dans la tache 006.
 - Ne lit pas directement les fichiers : les donnees sont fournies en prop par `App.tsx`.

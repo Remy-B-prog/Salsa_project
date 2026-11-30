@@ -9,6 +9,8 @@ Un mouvement enregistre contient son identifiant, son nom, son niveau de 1 a 4, 
 - `mastery` est facultatif et prend exactement l'une des valeurs `A apprendre`, `à travailler`, `à perfectionner` ou `maitrisé` ;
 - `handTag` est facultatif et prend exactement l'une des valeurs `Main droite Main droite`, `Main gauche Main gauche` ou `main en face` ;
 - `timeSteps` est facultatif et contient au plus 18 descriptions `{ time, description }` pour des temps distincts de 1 a 18 ;
+- `revisionScore` est un entier cache entre `1` et `5` ; son absence sur une ancienne fiche equivaut a `1` ;
+- `lastReviewedWeek` est facultatif et contient la date du vendredi qui ouvre la derniere semaine d'appreciation dans `Europe/Paris` ;
 - `schemaImagePaths` est vide ou contient huit chemins d'images ordonnees ;
 - `video` est soit une URL externe `http` ou `https`, soit le chemin et le type MIME d'un fichier video local.
 
@@ -23,6 +25,7 @@ Le type `CreateMovementInput` accepte des objets `File` pour les medias a import
 - une valeur de maitrise inconnue ;
 - un tag de mains inconnu ;
 - un temps hors de 1 a 18, duplique ou avec une description vide ;
+- un score de revision hors de `1` a `5` ou un identifiant de semaine qui n'est pas la date d'un vendredi valide ;
 - un schema qui ne contient pas exactement huit images ;
 - une URL video qui n'utilise pas `http` ou `https` ;
 - un fichier local dont le type MIME ne commence pas par `video/`.
@@ -58,6 +61,8 @@ Une URL externe est ecrite comme texte et aucun fichier n'est cree ni telecharge
 Les nouveaux fichiers utilisent un identifiant unique et sont copies avant l'ecriture de `library.json`. Une fois la fiche ecrite, les anciens chemins locaux devenus inutilises sont ajoutes a `pendingMediaCleanups` puis supprimes. Un echec de nettoyage laisse la fiche mise a jour et est repris lors de la prochaine connexion. Un echec de copie ou d'ecriture nettoie au mieux les nouveaux fichiers sans modifier les anciennes references.
 
 Le depot refuse les chemins de medias conserves qui ne sont pas deja references par la fiche modifiee.
+
+`update(id, input)` conserve les champs caches `revisionScore` et `lastReviewedWeek` lors d'une modification de fiche. Le depot de notation et le calendrier sont documentes dans [la fonctionnalite revisions](../revisions/README.md).
 
 ## Suppression
 

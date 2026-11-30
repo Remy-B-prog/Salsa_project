@@ -22,11 +22,19 @@ function renderDetail(
   loadedMovement: Movement,
   loadMedia = vi.fn(async (path: string) => `blob:${path}`),
   deleteMovement = vi.fn().mockResolvedValue({ cleanupPending: false }),
+  fromRevisions = false,
 ) {
   const getMovement = vi.fn().mockResolvedValue(loadedMovement);
 
   render(
-    <MemoryRouter initialEntries={['/movements/cross-body-lead']}>
+    <MemoryRouter
+      initialEntries={[
+        {
+          pathname: '/movements/cross-body-lead',
+          state: fromRevisions ? { fromRevisions: true } : null,
+        },
+      ]}
+    >
       <Routes>
         <Route
           path="/movements/:movementId"
@@ -38,6 +46,7 @@ function renderDetail(
             />
           }
         />
+        <Route path="/revisions" element={<p>Revisions page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -65,6 +74,7 @@ describe('MovementDetail', () => {
 
     expect(await screen.findByRole('heading', { name: 'Cross body lead' })).toBeInTheDocument();
     expect(screen.getByText('Guide the follower across the line.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Noter/ })).not.toBeInTheDocument();
     const images = await screen.findAllByRole('img');
 
     expect(images.map((image) => image.getAttribute('alt'))).toEqual([
@@ -291,6 +301,21 @@ describe('MovementDetail', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer definitivement' }));
     expect(deleteMovement).toHaveBeenCalledWith('cross-body-lead');
+  });
+
+  it('returns to the revisions page when opened from a weekly proposal', async () => {
+    const deleteMovement = vi.fn().mockResolvedValue({ cleanupPending: false });
+    renderDetail({ ...movement, schemaImagePaths: [] }, undefined, deleteMovement, true);
+
+    expect(await screen.findByRole('link', { name: 'Revisions' })).toHaveAttribute(
+      'href',
+      '/revisions',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer le mouvement' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer definitivement' }));
+
+    expect(await screen.findByText('Revisions page')).toBeInTheDocument();
+    expect(deleteMovement).toHaveBeenCalledWith(movement.id);
   });
 
   it('keeps the detail visible when deletion fails', async () => {

@@ -17,6 +17,9 @@ import { MovementEditForm } from './features/movements/components/MovementEditFo
 import { LevelMovementList } from './features/movements/components/LevelMovementList';
 import { MovementForm } from './features/movements/components/MovementForm';
 import type { Movement } from './features/movements/model';
+import { RevisionPage } from './features/revisions/components/RevisionPage';
+import { FileSystemRevisionRepository } from './features/revisions/fileSystemRevisionRepository';
+import { FileSystemWeeklyRevisionRepository } from './features/revisions/fileSystemWeeklyRevisionRepository';
 
 type AppState =
   | { status: 'loading' }
@@ -174,6 +177,19 @@ function ConnectedLibrary({
       <Route
         path="/levels/:level"
         element={<LevelMovementList directory={connection.directory} />}
+      />
+      <Route
+        path="/revisions"
+        element={
+          <RevisionPage
+            loadProposal={() =>
+              new FileSystemWeeklyRevisionRepository(connection.directory).getProposal()
+            }
+            rateMovement={(id, rating) =>
+              new FileSystemRevisionRepository(connection.directory).rate(id, rating)
+            }
+          />
+        }
       />
       <Route
         path="/movements/new"

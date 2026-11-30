@@ -72,6 +72,15 @@ export function LibraryHome({ library, loadLibrary }: LibraryHomeProps) {
         </p>
       </section>
 
+      <section className="weekly-revisions-entry" aria-labelledby="weekly-revisions-title">
+        <p className="eyebrow">Ton programme de revision</p>
+        <h2 id="weekly-revisions-title">Revisions de la semaine</h2>
+        <p>Decouvre les mouvements proposes pour cette semaine et note tes revisions.</p>
+        <Link to="/revisions" className="secondary-button">
+          Revisions
+        </Link>
+      </section>
+
       <section aria-labelledby="levels-title">
         <div className="section-heading">
           <h2 id="levels-title">Choisir un niveau</h2>

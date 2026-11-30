@@ -99,7 +99,7 @@ export class FileSystemMovementRepository implements MovementRepository {
       ? [...(library.pendingMediaCleanups ?? []), cleanup]
       : library.pendingMediaCleanups;
     await writeLibrary(this.directory, {
-      version: library.version,
+      ...library,
       movements: movements.filter((item) => item.id !== id),
       ...(pendingMediaCleanups?.length ? { pendingMediaCleanups } : {}),
     });
@@ -160,6 +160,12 @@ export class FileSystemMovementRepository implements MovementRepository {
         ...(input.mastery !== undefined ? { mastery: input.mastery } : {}),
         ...(input.handTag !== undefined ? { handTag: input.handTag } : {}),
         ...(input.timeSteps?.length ? { timeSteps: parseTimeSteps(input.timeSteps) } : {}),
+        ...(previousMovement.revisionScore !== undefined
+          ? { revisionScore: previousMovement.revisionScore }
+          : {}),
+        ...(previousMovement.lastReviewedWeek !== undefined
+          ? { lastReviewedWeek: previousMovement.lastReviewedWeek }
+          : {}),
         schemaImagePaths,
         ...(video ? { video } : {}),
         createdAt: previousMovement.createdAt,
@@ -170,7 +176,7 @@ export class FileSystemMovementRepository implements MovementRepository {
         : library.pendingMediaCleanups;
 
       await writeLibrary(this.directory, {
-        version: library.version,
+        ...library,
         movements: movements.map((item) => (item.id === id ? movement : item)),
         ...(pendingMediaCleanups?.length ? { pendingMediaCleanups } : {}),
       });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Movement, MovementDeletionResult } from '../model';
 import { MovementVideo } from './MovementVideo';
 import { SchemaViewer } from './SchemaViewer';
@@ -18,7 +18,9 @@ type LoadState =
 
 export function MovementDetail({ getMovement, loadMedia, deleteMovement }: MovementDetailProps) {
   const { movementId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
+  const fromRevisions = location.state?.fromRevisions === true;
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [isConfirmingDeletion, setIsConfirmingDeletion] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -72,7 +74,7 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
 
     try {
       const result = await deleteMovement(movement.id);
-      navigate(`/levels/${movement.level}`, {
+      navigate(fromRevisions ? '/revisions' : `/levels/${movement.level}`, {
         replace: true,
         state: {
           notice: result.cleanupPending
@@ -91,8 +93,8 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
   return (
     <main className="library-shell movement-detail">
       <header className="level-list-header">
-        <Link to={`/levels/${movement.level}`} className="back-link">
-          Niveau {movement.level}
+        <Link to={fromRevisions ? '/revisions' : `/levels/${movement.level}`} className="back-link">
+          {fromRevisions ? 'Revisions' : `Niveau ${movement.level}`}
         </Link>
         <Link to={`/movements/${movement.id}/edit`} className="secondary-button">
           Modifier le mouvement

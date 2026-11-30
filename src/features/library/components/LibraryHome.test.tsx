@@ -18,6 +18,13 @@ describe('LibraryHome', () => {
       'href',
       '/movements/new',
     );
+    const revisions = screen.getByRole('link', { name: 'Revisions' });
+    expect(revisions).toHaveAttribute('href', '/revisions');
+    expect(
+      revisions.compareDocumentPosition(
+        screen.getByRole('heading', { name: 'Choisir un niveau' }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByText('Version 1.0.0')).toBeInTheDocument();
   });
 

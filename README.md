@@ -67,3 +67,4 @@ La version de l'application est `1.0.0` et suit SemVer. La procedure de publicat
 - Les composants de bibliotheque sont decrits dans [docs/features/library/components/](docs/features/library/components/).
 - Le modele et le depot de mouvements sont decrits dans [docs/features/movements/movement-repository.md](docs/features/movements/movement-repository.md).
 - Les listes de mouvements par niveau sont decrites dans [docs/features/movements/components/](docs/features/movements/components/).
+- Les revisions hebdomadaires et leur page dediee sont decrites dans [docs/features/revisions/](docs/features/revisions/).

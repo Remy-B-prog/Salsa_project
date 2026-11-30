@@ -286,6 +286,58 @@ h1 {
   padding-top: 7rem;
 }
 
+.weekly-revisions-entry {
+  margin-bottom: 3rem;
+  padding: 1.5rem;
+  border: 1px solid #cbbcb0;
+  border-left: 4px solid #df7d45;
+  background: rgba(255, 250, 242, 0.68);
+}
+
+.weekly-revisions-entry h2 {
+  margin: 0.75rem 0;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 400;
+}
+
+.weekly-revisions-entry > p:not(.eyebrow) {
+  margin-bottom: 1.5rem;
+  color: #665c56;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.weekly-revisions-entry .secondary-button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.revision-list {
+  display: grid;
+  max-width: 900px;
+  gap: 1.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.revision-list > li {
+  padding: 1.2rem;
+  border: 1px solid #cbbcb0;
+  background: rgba(255, 250, 242, 0.68);
+}
+
+.revision-list > li > a {
+  color: inherit;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  text-decoration: none;
+}
+
+.revision-list > li > a:hover,
+.revision-list > li > a:focus-visible {
+  color: #9c4a2e;
+}
+
 .movement-detail > h1 {
   max-width: 18ch;
 }
@@ -299,6 +351,41 @@ h1 {
   margin-bottom: 1rem;
   font-size: 1.35rem;
   font-weight: 400;
+}
+
+.revision-rating {
+  margin-top: 1.5rem;
+  padding: 1.4rem;
+  border: 1px solid #cbbcb0;
+  background: rgba(255, 250, 242, 0.65);
+}
+
+.revision-rating h3 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.revision-rating > p:not(.connection-note):not(.connection-error) {
+  margin-bottom: 1rem;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.revision-rating .connection-note {
+  margin: 0;
+}
+
+.revision-rating-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.revision-rating-form .form-field {
+  flex: 1 1 200px;
+  max-width: 280px;
 }
 
 .movement-notes {

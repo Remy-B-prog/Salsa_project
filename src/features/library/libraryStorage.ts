@@ -1,3 +1,5 @@
+import { getPreviousRevisionWeekId, isRevisionWeekId } from '../revisions/revisionWeek';
+
 export const LIBRARY_VERSION = 1;
 export const LIBRARY_FILE_NAME = 'library.json';
 export const LIBRARY_BACKUP_FILE_NAME = 'library.backup.json';
@@ -8,6 +10,17 @@ export type LibraryDocument = {
   version: typeof LIBRARY_VERSION;
   movements: unknown[];
   pendingMediaCleanups?: PendingMediaCleanup[];
+  weeklyRevisions?: WeeklyRevisions;
+};
+
+export type WeeklyRevisionSelection = {
+  weekId: string;
+  movementIds: string[];
+};
+
+export type WeeklyRevisions = {
+  current: WeeklyRevisionSelection;
+  previous?: WeeklyRevisionSelection;
 };
 
 export type PendingMediaCleanup = {
@@ -126,12 +139,48 @@ function validateLibrary(value: unknown): LibraryDocument {
   }
 
   const pendingMediaCleanups = parsePendingMediaCleanups(value.pendingMediaCleanups);
+  const weeklyRevisions = parseWeeklyRevisions(value.weeklyRevisions);
 
   return {
     version: LIBRARY_VERSION,
     movements: value.movements,
     ...(pendingMediaCleanups.length ? { pendingMediaCleanups } : {}),
+    ...(weeklyRevisions ? { weeklyRevisions } : {}),
   };
+}
+
+function parseWeeklyRevisions(value: unknown): WeeklyRevisions | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!isRecord(value)) {
+    throw new LibraryStorageError('invalid-library', 'La proposition hebdomadaire est invalide.');
+  }
+
+  const current = parseWeeklySelection(value.current);
+  const previous = value.previous === undefined ? undefined : parseWeeklySelection(value.previous);
+
+  if (previous && previous.weekId !== getPreviousRevisionWeekId(current.weekId)) {
+    throw new LibraryStorageError('invalid-library', 'La proposition hebdomadaire est invalide.');
+  }
+
+  return { current, ...(previous ? { previous } : {}) };
+}
+
+function parseWeeklySelection(value: unknown): WeeklyRevisionSelection {
+  if (
+    !isRecord(value) ||
+    !isRevisionWeekId(value.weekId) ||
+    !Array.isArray(value.movementIds) ||
+    value.movementIds.length > 10 ||
+    value.movementIds.some((id) => typeof id !== 'string' || !id) ||
+    new Set(value.movementIds).size !== value.movementIds.length
+  ) {
+    throw new LibraryStorageError('invalid-library', 'La proposition hebdomadaire est invalide.');
+  }
+
+  return { weekId: value.weekId, movementIds: [...(value.movementIds as string[])] };
 }
 
 function parsePendingMediaCleanups(value: unknown): PendingMediaCleanup[] {
@@ -165,6 +214,7 @@ function withPendingMediaCleanups(
   return {
     version: library.version,
     movements: library.movements,
+    ...(library.weeklyRevisions ? { weeklyRevisions: library.weeklyRevisions } : {}),
     ...(pendingMediaCleanups.length ? { pendingMediaCleanups } : {}),
   };
 }

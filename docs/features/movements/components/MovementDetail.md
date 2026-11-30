@@ -26,4 +26,6 @@ Charge et affiche la fiche associee a la route `#/movements/:movementId`.
 - Ne manipule pas directement le systeme de fichiers : les acces sont injectes par la route applicative.
 - Propose un lien vers `#/movements/:movementId/edit` pour modifier la fiche.
 - Propose une modale de confirmation avant une suppression definitive.
+- La fiche ne propose pas de notation ; celle-ci sera disponible sur la page `Revisions` dediee.
+- Lorsqu'elle est ouverte depuis la proposition hebdomadaire, le lien retour et la destination apres suppression pointent vers `#/revisions`.
 - Revient vers le niveau du mouvement apres suppression et indique lorsqu'un nettoyage de medias reste a reprendre.

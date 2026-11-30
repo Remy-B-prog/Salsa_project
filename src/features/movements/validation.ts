@@ -10,6 +10,8 @@ import {
   type MovementTimeStep,
   type VideoSource,
 } from './model';
+import { isRevisionScore, type RevisionScore } from '../revisions/model';
+import { isRevisionWeekId } from '../revisions/revisionWeek';
 
 export class MovementValidationError extends Error {
   constructor(message: string) {
@@ -72,6 +74,8 @@ export function parseMovement(value: unknown): Movement {
     mastery,
     handTag,
     timeSteps,
+    revisionScore,
+    lastReviewedWeek,
     schemaImagePaths,
     video,
     createdAt,
@@ -96,6 +100,11 @@ export function parseMovement(value: unknown): Movement {
   validateMastery(mastery);
   validateHandTag(handTag);
   const parsedTimeSteps = parseTimeSteps(timeSteps);
+  validateRevisionScore(revisionScore);
+
+  if (lastReviewedWeek !== undefined && !isRevisionWeekId(lastReviewedWeek)) {
+    throw new MovementValidationError('La derniere semaine de revision est invalide.');
+  }
 
   return {
     id,
@@ -105,6 +114,8 @@ export function parseMovement(value: unknown): Movement {
     ...(mastery !== undefined ? { mastery } : {}),
     ...(handTag !== undefined ? { handTag } : {}),
     ...(parsedTimeSteps.length ? { timeSteps: parsedTimeSteps } : {}),
+    ...(revisionScore !== undefined ? { revisionScore } : {}),
+    ...(lastReviewedWeek !== undefined ? { lastReviewedWeek } : {}),
     schemaImagePaths,
     ...(parsedVideo ? { video: parsedVideo } : {}),
     createdAt,
@@ -120,6 +131,12 @@ export function validateMastery(value: unknown): asserts value is MasteryLevel |
 export function validateHandTag(value: unknown): asserts value is HandTag | undefined {
   if (value !== undefined && !HAND_TAGS.includes(value as HandTag)) {
     throw new MovementValidationError('Le tag de mains est invalide.');
+  }
+}
+
+function validateRevisionScore(value: unknown): asserts value is RevisionScore | undefined {
+  if (value !== undefined && !isRevisionScore(value)) {
+    throw new MovementValidationError('Le score de revision est invalide.');
   }
 }
 

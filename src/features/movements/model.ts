@@ -1,3 +1,5 @@
+import type { RevisionScore } from '../revisions/model';
+
 export const LEVELS = [1, 2, 3, 4] as const;
 
 export type Level = (typeof LEVELS)[number];
@@ -32,6 +34,8 @@ export type Movement = {
   mastery?: MasteryLevel;
   handTag?: HandTag;
   timeSteps?: MovementTimeStep[];
+  revisionScore?: RevisionScore;
+  lastReviewedWeek?: string;
   schemaImagePaths: string[];
   video?: VideoSource;
   createdAt: string;
