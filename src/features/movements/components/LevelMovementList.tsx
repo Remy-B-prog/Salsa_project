@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { FileSystemMovementRepository } from '../fileSystemMovementRepository';
-import { HAND_TAGS, LEVELS, type HandTag, type Level, type Movement } from '../model';
+import {
+  HAND_TAGS,
+  LEVELS,
+  MASTERY_LEVELS,
+  type HandTag,
+  type Level,
+  type MasteryLevel,
+  type Movement,
+} from '../model';
 
 type LevelMovementListProps = {
   directory: FileSystemDirectoryHandle;
@@ -18,6 +26,7 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
   const level = parseLevel(levelParameter);
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [handFilter, setHandFilter] = useState<{ level: Level; value: HandTag | '' }>();
+  const [masteryFilter, setMasteryFilter] = useState<{ level: Level; value: MasteryLevel | '' }>();
 
   useEffect(() => {
     if (!level) {
@@ -55,10 +64,13 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
   const currentState: LoadState =
     state.status !== 'loading' && state.level !== level ? { status: 'loading' } : state;
   const selectedHandTag = handFilter?.level === level ? handFilter.value : '';
+  const selectedMastery = masteryFilter?.level === level ? masteryFilter.value : '';
   const visibleMovements =
     currentState.status === 'loaded'
       ? currentState.movements.filter(
-          (movement) => !selectedHandTag || movement.handTag === selectedHandTag,
+          (movement) =>
+            (!selectedHandTag || movement.handTag === selectedHandTag) &&
+            (!selectedMastery || movement.mastery === selectedMastery),
         )
       : [];
 
@@ -92,22 +104,41 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
       )}
 
       {currentState.status === 'loaded' && (
-        <div className="form-field level-filter">
-          <label htmlFor="level-hand-filter">Mains</label>
-          <select
-            id="level-hand-filter"
-            value={selectedHandTag}
-            onChange={(event) =>
-              setHandFilter({ level, value: event.target.value as HandTag | '' })
-            }
-          >
-            <option value="">Tous</option>
-            {HAND_TAGS.map((value) => (
-              <option value={value} key={value}>
-                {value}
-              </option>
-            ))}
-          </select>
+        <div className="level-filters">
+          <div className="form-field level-filter">
+            <label htmlFor="level-hand-filter">Mains</label>
+            <select
+              id="level-hand-filter"
+              value={selectedHandTag}
+              onChange={(event) =>
+                setHandFilter({ level, value: event.target.value as HandTag | '' })
+              }
+            >
+              <option value="">Tous</option>
+              {HAND_TAGS.map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field level-filter">
+            <label htmlFor="level-mastery-filter">Maitrise</label>
+            <select
+              id="level-mastery-filter"
+              value={selectedMastery}
+              onChange={(event) =>
+                setMasteryFilter({ level, value: event.target.value as MasteryLevel | '' })
+              }
+            >
+              <option value="">Tous</option>
+              {MASTERY_LEVELS.map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       )}
 
@@ -126,11 +157,14 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
         visibleMovements.length === 0 && (
           <section className="empty-level" aria-labelledby="filtered-empty-title">
             <h2 id="filtered-empty-title">Aucun mouvement pour ce filtre</h2>
-            <p>Essaie un autre tag de mains ou affiche tous les mouvements du niveau.</p>
+            <p>Essaie d'autres filtres ou affiche tous les mouvements du niveau.</p>
             <button
               type="button"
               className="secondary-button"
-              onClick={() => setHandFilter({ level, value: '' })}
+              onClick={() => {
+                setHandFilter({ level, value: '' });
+                setMasteryFilter({ level, value: '' });
+              }}
             >
               Afficher tous les mouvements
             </button>

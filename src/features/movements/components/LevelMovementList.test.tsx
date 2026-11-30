@@ -3,10 +3,16 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { initializeLibrary, writeLibrary } from '../../library/libraryStorage';
 import { createMemoryDirectory } from '../../library/test/createMemoryDirectory';
-import type { HandTag, Level } from '../model';
+import type { HandTag, Level, MasteryLevel } from '../model';
 import { LevelMovementList } from './LevelMovementList';
 
-function movement(id: string, name: string, level: Level, handTag?: HandTag) {
+function movement(
+  id: string,
+  name: string,
+  level: Level,
+  handTag?: HandTag,
+  mastery?: MasteryLevel,
+) {
   return {
     id,
     name,
@@ -15,6 +21,7 @@ function movement(id: string, name: string, level: Level, handTag?: HandTag) {
     schemaImagePaths: [],
     createdAt: '2026-10-23T12:00:00.000Z',
     ...(handTag ? { handTag } : {}),
+    ...(mastery ? { mastery } : {}),
   };
 }
 
@@ -84,6 +91,7 @@ describe('LevelMovementList', () => {
       within(emptyState as HTMLElement).getByRole('link', { name: 'Ajouter un mouvement' }),
     ).toHaveAttribute('href', '/movements/new');
     expect(screen.getByLabelText('Mains')).toHaveValue('');
+    expect(screen.getByLabelText('Maitrise')).toHaveValue('');
   });
 
   it.each([1, 2, 3, 4] as const)(
@@ -152,5 +160,94 @@ describe('LevelMovementList', () => {
 
     expect(filter).toHaveValue('');
     expect(screen.getByRole('link', { name: 'Right hands' })).toBeInTheDocument();
+  });
+
+  it.each([1, 2, 3, 4] as const)(
+    'filters the four mastery values in level %i without writing to the library',
+    async (level) => {
+      const directory = createMemoryDirectory();
+      await initializeLibrary(directory.handle);
+      await writeLibrary(directory.handle, {
+        version: 1,
+        movements: [
+          movement('learn', 'To learn', level, undefined, 'A apprendre'),
+          movement('work', 'To work', level, undefined, 'à travailler'),
+          movement('refine', 'To refine', level, undefined, 'à perfectionner'),
+          movement('master', 'Mastered', level, undefined, 'maitrisé'),
+          movement('untagged', 'No mastery', level),
+          movement('other', 'Another level', level === 4 ? 1 : 4, undefined, 'A apprendre'),
+        ],
+      });
+      const originalLibrary = directory.readFile('library.json');
+
+      renderLevelList(directory.handle, `/levels/${level}`);
+
+      const filter = await screen.findByLabelText('Maitrise');
+      expect(filter).toHaveValue('');
+      expect(screen.getAllByRole('listitem')).toHaveLength(5);
+      expect(screen.queryByRole('link', { name: 'Another level' })).not.toBeInTheDocument();
+
+      for (const [value, name, id] of [
+        ['A apprendre', 'To learn', 'learn'],
+        ['à travailler', 'To work', 'work'],
+        ['à perfectionner', 'To refine', 'refine'],
+        ['maitrisé', 'Mastered', 'master'],
+      ] as const) {
+        fireEvent.change(filter, { target: { value } });
+        expect(screen.getAllByRole('listitem')).toHaveLength(1);
+        expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/movements/${id}`);
+        expect(screen.queryByRole('link', { name: 'No mastery' })).not.toBeInTheDocument();
+      }
+
+      fireEvent.change(filter, { target: { value: '' } });
+      expect(screen.getAllByRole('listitem')).toHaveLength(5);
+      expect(directory.readFile('library.json')).toBe(originalLibrary);
+    },
+  );
+
+  it('combines both filters and resets either one independently or both after no results', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    await writeLibrary(directory.handle, {
+      version: 1,
+      movements: [
+        movement('right-learn', 'Right to learn', 2, 'Main droite Main droite', 'A apprendre'),
+        movement('right-master', 'Right mastered', 2, 'Main droite Main droite', 'maitrisé'),
+        movement('left-learn', 'Left to learn', 2, 'Main gauche Main gauche', 'A apprendre'),
+        movement('untagged', 'No tags', 2),
+      ],
+    });
+
+    renderLevelList(directory.handle, '/levels/2');
+
+    const handFilter = await screen.findByLabelText('Mains');
+    const masteryFilter = screen.getByLabelText('Maitrise');
+    fireEvent.change(handFilter, { target: { value: 'Main droite Main droite' } });
+    fireEvent.change(masteryFilter, { target: { value: 'A apprendre' } });
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Right to learn' })).toBeInTheDocument();
+
+    fireEvent.change(handFilter, { target: { value: '' } });
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Left to learn' })).toBeInTheDocument();
+    expect(masteryFilter).toHaveValue('A apprendre');
+
+    fireEvent.change(handFilter, { target: { value: 'Main gauche Main gauche' } });
+    fireEvent.change(masteryFilter, { target: { value: '' } });
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Left to learn' })).toBeInTheDocument();
+
+    fireEvent.change(masteryFilter, { target: { value: 'maitrisé' } });
+    expect(
+      screen.getByRole('heading', { name: 'Aucun mouvement pour ce filtre' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Aucun mouvement dans ce niveau' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher tous les mouvements' }));
+    expect(handFilter).toHaveValue('');
+    expect(masteryFilter).toHaveValue('');
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
 });

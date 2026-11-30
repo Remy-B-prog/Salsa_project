@@ -218,9 +218,16 @@ h1 {
   background: rgba(255, 250, 242, 0.72);
 }
 
-.level-filter {
-  max-width: 360px;
+.level-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
   margin-top: 2rem;
+}
+
+.level-filter {
+  flex: 1 1 220px;
+  max-width: 360px;
 }
 
 .level-list-shell .movement-list,
