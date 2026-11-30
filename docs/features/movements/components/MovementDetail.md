@@ -19,6 +19,7 @@ Charge et affiche la fiche associee a la route `#/movements/:movementId`.
 ## Comportement
 
 - Affiche le nom, le niveau et les notes de la fiche chargee, ainsi que la maitrise lorsqu'elle est renseignee, dans une etiquette arrondie non cliquable sans titre visible. Sa couleur progresse de l'orange (`A apprendre`) au vert (`maitrisé`).
+- Affiche le tag de mains lorsqu'il existe dans une etiquette neutre a cote de la maitrise. Aucune etiquette n'apparait pour un champ absent.
 - Delegue le schema a `SchemaViewer` et la video a `MovementVideo`.
 - Distingue une fiche introuvable d'une erreur de lecture, avec un retour vers la bibliotheque.
 - Ne manipule pas directement le systeme de fichiers : les acces sont injectes par la route applicative.

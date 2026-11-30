@@ -100,6 +100,42 @@ describe('MovementEditForm', () => {
     });
   });
 
+  it('pre-fills a hand tag and lets it be removed while retaining mastery and media', async () => {
+    const initialMovement: Movement = {
+      ...movement,
+      mastery: 'à perfectionner',
+      handTag: 'Main droite Main droite',
+    };
+    const { onSave } = renderForm(initialMovement);
+
+    expect(await screen.findByLabelText('Mains')).toHaveValue('Main droite Main droite');
+    fireEvent.change(screen.getByLabelText('Mains'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        movement.id,
+        expect.objectContaining({ mastery: 'à perfectionner', video: movement.video }),
+      );
+    });
+    expect(onSave.mock.calls[0][1]).not.toHaveProperty('handTag');
+  });
+
+  it('lets a legacy movement acquire a hand tag', async () => {
+    const { onSave } = renderForm({ ...movement, schemaImagePaths: [] });
+
+    expect(await screen.findByLabelText('Mains')).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Mains'), { target: { value: 'main en face' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        movement.id,
+        expect.objectContaining({ handTag: 'main en face' }),
+      );
+    });
+  });
+
   it('replaces selected schema images and a local video', async () => {
     const localMovement: Movement = {
       ...movement,

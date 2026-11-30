@@ -11,6 +11,14 @@ export const MASTERY_LEVELS = [
 
 export type MasteryLevel = (typeof MASTERY_LEVELS)[number];
 
+export const HAND_TAGS = [
+  'Main droite Main droite',
+  'Main gauche Main gauche',
+  'main en face',
+] as const;
+
+export type HandTag = (typeof HAND_TAGS)[number];
+
 export type VideoSource =
   { kind: 'external-url'; url: string } | { kind: 'local-file'; path: string; mimeType: string };
 
@@ -20,6 +28,7 @@ export type Movement = {
   level: Level;
   notes: string;
   mastery?: MasteryLevel;
+  handTag?: HandTag;
   schemaImagePaths: string[];
   video?: VideoSource;
   createdAt: string;
@@ -30,6 +39,7 @@ export type CreateMovementInput = {
   level: Level;
   notes: string;
   mastery?: MasteryLevel;
+  handTag?: HandTag;
   schemaImages?: File[];
   video?: { kind: 'external-url'; url: string } | { kind: 'local-file'; file: File };
 };
@@ -47,6 +57,7 @@ export type UpdateMovementInput = {
   level: Level;
   notes: string;
   mastery?: MasteryLevel;
+  handTag?: HandTag;
   schemaImages?: SchemaImageUpdate[];
   video?: VideoUpdateSource;
 };

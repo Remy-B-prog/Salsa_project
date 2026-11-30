@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { FileSystemMovementRepository } from '../fileSystemMovementRepository';
-import { LEVELS, type Level, type Movement } from '../model';
+import { HAND_TAGS, LEVELS, type HandTag, type Level, type Movement } from '../model';
 
 type LevelMovementListProps = {
   directory: FileSystemDirectoryHandle;
@@ -9,14 +9,15 @@ type LevelMovementListProps = {
 
 type LoadState =
   | { status: 'loading' }
-  | { status: 'loaded'; movements: Movement[] }
-  | { status: 'error'; message: string };
+  | { status: 'loaded'; level: Level; movements: Movement[] }
+  | { status: 'error'; level: Level; message: string };
 
 export function LevelMovementList({ directory }: LevelMovementListProps) {
   const { level: levelParameter } = useParams();
   const location = useLocation();
   const level = parseLevel(levelParameter);
   const [state, setState] = useState<LoadState>({ status: 'loading' });
+  const [handFilter, setHandFilter] = useState<{ level: Level; value: HandTag | '' }>();
 
   useEffect(() => {
     if (!level) {
@@ -28,13 +29,14 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
     void new FileSystemMovementRepository(directory).listByLevel(level).then(
       (movements) => {
         if (isCurrent) {
-          setState({ status: 'loaded', movements });
+          setState({ status: 'loaded', level, movements });
         }
       },
       (error: unknown) => {
         if (isCurrent) {
           setState({
             status: 'error',
+            level,
             message: error instanceof Error ? error.message : 'Impossible de lire les mouvements.',
           });
         }
@@ -49,6 +51,16 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
   if (!level) {
     return <Navigate to="/" replace />;
   }
+
+  const currentState: LoadState =
+    state.status !== 'loading' && state.level !== level ? { status: 'loading' } : state;
+  const selectedHandTag = handFilter?.level === level ? handFilter.value : '';
+  const visibleMovements =
+    currentState.status === 'loaded'
+      ? currentState.movements.filter(
+          (movement) => !selectedHandTag || movement.handTag === selectedHandTag,
+        )
+      : [];
 
   return (
     <main className="library-shell level-list-shell">
@@ -69,17 +81,37 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
         </p>
       )}
 
-      {state.status === 'loading' && (
+      {currentState.status === 'loading' && (
         <p className="loading-message">Chargement des mouvements...</p>
       )}
 
-      {state.status === 'error' && (
+      {currentState.status === 'error' && (
         <p className="connection-error" role="alert">
-          {state.message}
+          {currentState.message}
         </p>
       )}
 
-      {state.status === 'loaded' && state.movements.length === 0 && (
+      {currentState.status === 'loaded' && (
+        <div className="form-field level-filter">
+          <label htmlFor="level-hand-filter">Mains</label>
+          <select
+            id="level-hand-filter"
+            value={selectedHandTag}
+            onChange={(event) =>
+              setHandFilter({ level, value: event.target.value as HandTag | '' })
+            }
+          >
+            <option value="">Tous</option>
+            {HAND_TAGS.map((value) => (
+              <option value={value} key={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {currentState.status === 'loaded' && currentState.movements.length === 0 && (
         <section className="empty-level" aria-labelledby="empty-level-title">
           <h2 id="empty-level-title">Aucun mouvement dans ce niveau</h2>
           <p>Ajoute une fiche pour garder un repere apres le prochain cours.</p>
@@ -89,9 +121,25 @@ export function LevelMovementList({ directory }: LevelMovementListProps) {
         </section>
       )}
 
-      {state.status === 'loaded' && state.movements.length > 0 && (
+      {currentState.status === 'loaded' &&
+        currentState.movements.length > 0 &&
+        visibleMovements.length === 0 && (
+          <section className="empty-level" aria-labelledby="filtered-empty-title">
+            <h2 id="filtered-empty-title">Aucun mouvement pour ce filtre</h2>
+            <p>Essaie un autre tag de mains ou affiche tous les mouvements du niveau.</p>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setHandFilter({ level, value: '' })}
+            >
+              Afficher tous les mouvements
+            </button>
+          </section>
+        )}
+
+      {currentState.status === 'loaded' && visibleMovements.length > 0 && (
         <ol className="movement-list">
-          {state.movements.map((movement) => (
+          {visibleMovements.map((movement) => (
             <li key={movement.id}>
               <Link to={`/movements/${movement.id}`}>{movement.name}</Link>
             </li>

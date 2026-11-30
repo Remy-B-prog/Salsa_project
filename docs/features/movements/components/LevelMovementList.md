@@ -19,6 +19,8 @@ Affiche les mouvements d'un niveau dans la bibliotheque connectee. Le niveau est
 - Valide que le parametre de route est un niveau de 1 a 4, sinon retourne a la bibliotheque.
 - Lit les fiches avec `FileSystemMovementRepository.listByLevel`.
 - Affiche uniquement les noms des mouvements du niveau selectionne.
+- Propose sur chaque page de niveau un filtre `Mains` avec `Tous` par defaut et les trois tags exacts. `Tous` inclut les fiches sans tag ; un tag selectionne ne garde que les mouvements du niveau qui le portent. Le filtre reste local a l'ecran et ne modifie pas `library.json`.
+- Si un tag ne correspond a aucun mouvement, affiche un etat vide distinct de celui d'un niveau sans mouvements et permet de revenir a `Tous`.
 - Chaque nom lie vers `#/movements/:id`, qui sera la fiche de mouvement de la tache 008.
 - Affiche un etat vide et un lien `Ajouter un mouvement` vers `#/movements/new` lorsqu'aucune fiche n'est trouvee.
 - Affiche une erreur de lecture sans masquer la navigation.

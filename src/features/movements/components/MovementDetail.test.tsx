@@ -98,6 +98,25 @@ describe('MovementDetail', () => {
     expect(screen.queryByTitle('Maitrise')).not.toBeInTheDocument();
   });
 
+  it('shows the hand tag alongside mastery only when it is present', async () => {
+    renderDetail({
+      ...movement,
+      mastery: 'à travailler',
+      handTag: 'Main droite Main droite',
+      schemaImagePaths: [],
+    });
+
+    expect(await screen.findByTitle('Mains')).toHaveTextContent('Main droite Main droite');
+    expect(screen.getByTitle('Maitrise')).toHaveTextContent('à travailler');
+
+    cleanup();
+    renderDetail({ ...movement, schemaImagePaths: [] });
+
+    expect(await screen.findByRole('heading', { name: 'Cross body lead' })).toBeInTheDocument();
+    expect(screen.queryByTitle('Mains')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Maitrise')).not.toBeInTheDocument();
+  });
+
   it('opens a schema image in an accessible lightbox and restores focus when it closes', async () => {
     stubObjectUrlApi();
     renderDetail(movement);

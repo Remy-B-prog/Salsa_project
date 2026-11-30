@@ -102,10 +102,19 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
       <p className="eyebrow">Niveau {movement.level}</p>
       <h1>{movement.name}</h1>
 
-      {movement.mastery && (
-        <p className="mastery-tag" data-mastery={movement.mastery} title="Maitrise">
-          {movement.mastery}
-        </p>
+      {(movement.mastery || movement.handTag) && (
+        <div className="movement-tags">
+          {movement.mastery && (
+            <p className="mastery-tag" data-mastery={movement.mastery} title="Maitrise">
+              {movement.mastery}
+            </p>
+          )}
+          {movement.handTag && (
+            <p className="hand-tag" title="Mains">
+              {movement.handTag}
+            </p>
+          )}
+        </div>
       )}
 
       <section className="detail-section" aria-labelledby="notes-title">

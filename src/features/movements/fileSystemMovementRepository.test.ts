@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { initializeLibrary, openLibrary } from '../library/libraryStorage';
 import { createMemoryDirectory } from '../library/test/createMemoryDirectory';
 import { FileSystemMovementRepository } from './fileSystemMovementRepository';
-import type { CreateMovementInput, Level, MasteryLevel } from './model';
+import type { CreateMovementInput, HandTag, Level, MasteryLevel } from './model';
 
 const schemaImages = Array.from(
   { length: 8 },
@@ -95,6 +95,16 @@ const invalidInputs: { name: string; input: CreateMovementInput; message: string
       mastery: 'unknown' as MasteryLevel,
     },
     message: 'Le niveau de maitrise est invalide.',
+  },
+  {
+    name: 'does not accept an unknown hand tag',
+    input: {
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the timing.',
+      handTag: 'unknown' as HandTag,
+    },
+    message: 'Le tag de mains est invalide.',
   },
 ];
 
@@ -309,6 +319,95 @@ describe('file system movement repository', () => {
     await expect(repository.getById(movement.id)).rejects.toThrow(
       'Le niveau de maitrise est invalide.',
     );
+  });
+
+  it('persists one hand tag and clears it without changing mastery or local media', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({
+      name: 'Inside turn',
+      level: 2,
+      notes: 'Keep the connection.',
+      mastery: 'à travailler',
+      handTag: 'Main droite Main droite',
+      schemaImages,
+    });
+
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+    await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+
+    const updated = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      mastery: movement.mastery,
+      handTag: 'main en face',
+      schemaImages: movement.schemaImagePaths.map((path) => ({ kind: 'existing', path })),
+    });
+
+    expect(updated.handTag).toBe('main en face');
+    expect(updated.mastery).toBe('à travailler');
+
+    const cleared = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      mastery: movement.mastery,
+      schemaImages: movement.schemaImagePaths.map((path) => ({ kind: 'existing', path })),
+    });
+
+    expect(cleared).not.toHaveProperty('handTag');
+    expect(cleared.mastery).toBe('à travailler');
+    expect(directory.readFile('images/cross-body-lead/1.png')).toBe('image-1');
+    expect((await openLibrary(directory.handle)).movements).toEqual([cleared]);
+  });
+
+  it('keeps legacy movements without a hand tag unchanged on update', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({
+      name: 'Basic step',
+      level: 1,
+      notes: 'Keep the rhythm.',
+    });
+
+    const updated = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: 'Keep the connection.',
+    });
+
+    expect(updated).not.toHaveProperty('handTag');
+    await expect(repository.getById(movement.id)).resolves.toEqual(updated);
+  });
+
+  it('rejects invalid hand tags on update and when reading a stored movement', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+    const movement = await repository.create({
+      name: 'Inside turn',
+      level: 2,
+      notes: 'Keep the connection.',
+    });
+
+    await expect(
+      repository.update(movement.id, {
+        name: movement.name,
+        level: movement.level,
+        notes: movement.notes,
+        handTag: 'unknown' as HandTag,
+      }),
+    ).rejects.toThrow('Le tag de mains est invalide.');
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+
+    directory.writeFile(
+      'library.json',
+      JSON.stringify({ version: 1, movements: [{ ...movement, handTag: ['main en face'] }] }),
+    );
+    await expect(repository.getById(movement.id)).rejects.toThrow('Le tag de mains est invalide.');
   });
 
   it('retrieves a movement by id and lists movements by level', async () => {

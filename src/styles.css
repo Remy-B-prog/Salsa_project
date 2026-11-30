@@ -218,6 +218,16 @@ h1 {
   background: rgba(255, 250, 242, 0.72);
 }
 
+.level-filter {
+  max-width: 360px;
+  margin-top: 2rem;
+}
+
+.level-list-shell .movement-list,
+.level-list-shell .empty-level {
+  margin-top: 1.5rem;
+}
+
 .empty-level h2 {
   margin-bottom: 0.75rem;
   font-size: clamp(1.5rem, 4vw, 2.4rem);
@@ -421,7 +431,8 @@ h1 {
 }
 
 .danger-button,
-.mastery-tag {
+.mastery-tag,
+.hand-tag {
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 0.75rem 1rem;
@@ -431,11 +442,26 @@ h1 {
   font-weight: 700;
 }
 
-.mastery-tag {
-  display: inline-block;
+.movement-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   margin: 1.5rem 0 0;
+}
+
+.mastery-tag,
+.hand-tag {
+  margin: 0;
+}
+
+.mastery-tag {
   border-color: var(--mastery-color);
   background: var(--mastery-color);
+}
+
+.hand-tag {
+  border-color: #40566b;
+  background: #40566b;
 }
 
 .mastery-tag[data-mastery='A apprendre'] {

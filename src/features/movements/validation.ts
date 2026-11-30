@@ -1,7 +1,9 @@
 import {
   LEVELS,
   MASTERY_LEVELS,
+  HAND_TAGS,
   type CreateMovementInput,
+  type HandTag,
   type Level,
   type MasteryLevel,
   type Movement,
@@ -29,6 +31,7 @@ export function validateCreateMovement(input: CreateMovementInput): void {
   }
 
   validateMastery(input.mastery);
+  validateHandTag(input.handTag);
 
   const schemaImages = input.schemaImages ?? [];
 
@@ -59,7 +62,7 @@ export function parseMovement(value: unknown): Movement {
     throw new MovementValidationError('Un mouvement enregistre est invalide.');
   }
 
-  const { id, name, level, notes, mastery, schemaImagePaths, video, createdAt } = value;
+  const { id, name, level, notes, mastery, handTag, schemaImagePaths, video, createdAt } = value;
 
   if (
     typeof id !== 'string' ||
@@ -78,6 +81,7 @@ export function parseMovement(value: unknown): Movement {
 
   const parsedVideo = video === undefined ? undefined : parseVideoSource(video);
   validateMastery(mastery);
+  validateHandTag(handTag);
 
   return {
     id,
@@ -85,6 +89,7 @@ export function parseMovement(value: unknown): Movement {
     level,
     notes,
     ...(mastery !== undefined ? { mastery } : {}),
+    ...(handTag !== undefined ? { handTag } : {}),
     schemaImagePaths,
     ...(parsedVideo ? { video: parsedVideo } : {}),
     createdAt,
@@ -94,6 +99,12 @@ export function parseMovement(value: unknown): Movement {
 export function validateMastery(value: unknown): asserts value is MasteryLevel | undefined {
   if (value !== undefined && !MASTERY_LEVELS.includes(value as MasteryLevel)) {
     throw new MovementValidationError('Le niveau de maitrise est invalide.');
+  }
+}
+
+export function validateHandTag(value: unknown): asserts value is HandTag | undefined {
+  if (value !== undefined && !HAND_TAGS.includes(value as HandTag)) {
+    throw new MovementValidationError('Le tag de mains est invalide.');
   }
 }
 

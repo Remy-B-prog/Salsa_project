@@ -111,6 +111,23 @@ describe('MovementForm', () => {
     });
   });
 
+  it('saves at most one optional hand tag with the exact chosen label', async () => {
+    const { onSave } = renderForm();
+    fillMovementDetails();
+
+    expect(screen.getByLabelText('Mains')).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Mains'), {
+      target: { value: 'Main gauche Main gauche' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le mouvement' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({ handTag: 'Main gauche Main gauche' }),
+      );
+    });
+  });
+
   it('saves a movement with eight images and navigates to its future detail route', async () => {
     stubObjectUrls();
     const { onSave, onCreated } = renderForm();

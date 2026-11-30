@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   LEVELS,
   MASTERY_LEVELS,
+  HAND_TAGS,
   type CreateMovementInput,
+  type HandTag,
   type Level,
   type MasteryLevel,
   type Movement,
@@ -24,6 +26,7 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
   const [level, setLevel] = useState('');
   const [notes, setNotes] = useState('');
   const [mastery, setMastery] = useState<MasteryLevel | ''>('');
+  const [handTag, setHandTag] = useState<HandTag | ''>('');
   const [schemaImages, setSchemaImages] = useState<File[]>([]);
   const [video, setVideo] = useState<DraftVideoSource>();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -48,6 +51,7 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
         level: Number(level) as Level,
         notes,
         ...(mastery ? { mastery } : {}),
+        ...(handTag ? { handTag } : {}),
         schemaImages,
         ...(inputVideo ? { video: inputVideo } : {}),
       });
@@ -139,6 +143,22 @@ export function MovementForm({ onSave, onCreated }: MovementFormProps) {
           >
             <option value="">Aucune valeur</option>
             {MASTERY_LEVELS.map((value) => (
+              <option value={value} key={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="movement-hands">Mains</label>
+          <select
+            id="movement-hands"
+            value={handTag}
+            onChange={(event) => setHandTag(event.target.value as HandTag | '')}
+          >
+            <option value="">Aucune valeur</option>
+            {HAND_TAGS.map((value) => (
               <option value={value} key={value}>
                 {value}
               </option>

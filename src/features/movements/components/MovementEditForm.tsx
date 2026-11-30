@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type {
+  HandTag,
   MasteryLevel,
   Movement,
   SchemaImageUpdate,
@@ -8,7 +9,7 @@ import type {
   VideoSource,
   VideoUpdateSource,
 } from '../model';
-import { MASTERY_LEVELS } from '../model';
+import { HAND_TAGS, MASTERY_LEVELS } from '../model';
 
 type EditVideoDraft =
   | { kind: 'external-url'; url: string }
@@ -32,6 +33,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
   const [level, setLevel] = useState('');
   const [notes, setNotes] = useState('');
   const [mastery, setMastery] = useState<MasteryLevel | ''>('');
+  const [handTag, setHandTag] = useState<HandTag | ''>('');
   const [schemaSlots, setSchemaSlots] = useState<(SchemaImageUpdate | undefined)[]>([]);
   const [video, setVideo] = useState<EditVideoDraft>();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -61,6 +63,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
         setLevel(String(loadedMovement.level));
         setNotes(loadedMovement.notes);
         setMastery(loadedMovement.mastery ?? '');
+        setHandTag(loadedMovement.handTag ?? '');
         setSchemaSlots(loadedMovement.schemaImagePaths.map((path) => ({ kind: 'existing', path })));
         setVideo(toEditVideoDraft(loadedMovement.video));
       },
@@ -98,6 +101,7 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
         level: Number(level) as Movement['level'],
         notes,
         ...(mastery ? { mastery } : {}),
+        ...(handTag ? { handTag } : {}),
         schemaImages: schemaSlots.filter(isSchemaImageUpdate),
         ...(videoSource ? { video: videoSource } : {}),
       });
@@ -179,6 +183,22 @@ export function MovementEditForm({ getMovement, onSave, onUpdated }: MovementEdi
           >
             <option value="">Aucune valeur</option>
             {MASTERY_LEVELS.map((value) => (
+              <option value={value} key={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="edit-movement-hands">Mains</label>
+          <select
+            id="edit-movement-hands"
+            value={handTag}
+            onChange={(event) => setHandTag(event.target.value as HandTag | '')}
+          >
+            <option value="">Aucune valeur</option>
+            {HAND_TAGS.map((value) => (
               <option value={value} key={value}>
                 {value}
               </option>
