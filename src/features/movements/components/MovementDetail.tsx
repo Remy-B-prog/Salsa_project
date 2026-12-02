@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Movement, MovementDeletionResult } from '../model';
-import { getTimeStepLabel } from '../timeStepCount';
+import { getTimeStepLabel, getTimeStepSeriesIndex, TIME_STEP_SERIES } from '../timeStepCount';
 import { MovementVideo } from './MovementVideo';
 import { SchemaViewer } from './SchemaViewer';
 
@@ -128,14 +128,25 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
       {movement.timeSteps?.length ? (
         <section className="detail-section" aria-labelledby="time-steps-title">
           <h2 id="time-steps-title">Description temps par temps</h2>
-          <ul className="time-step-list">
-            {movement.timeSteps.map((step) => (
-              <li key={step.time}>
-                <strong>{getTimeStepLabel(step.time)}</strong>
-                <p>{step.description}</p>
-              </li>
-            ))}
-          </ul>
+          {TIME_STEP_SERIES.map((series, seriesIndex) => {
+            const steps = movement.timeSteps?.filter(
+              (step) => getTimeStepSeriesIndex(step.time) === seriesIndex,
+            );
+
+            return steps?.length ? (
+              <div className="time-step-series" key={series}>
+                <h3>{series}</h3>
+                <ul className="time-step-list">
+                  {steps.map((step) => (
+                    <li key={step.time}>
+                      <strong>{getTimeStepLabel(step.time)}</strong>
+                      <p>{step.description}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null;
+          })}
         </section>
       ) : null}
 

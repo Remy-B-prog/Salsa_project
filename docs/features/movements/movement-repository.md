@@ -40,7 +40,7 @@ L'absence de `handTag` est egalement valide pour les fiches existantes : aucune 
 
 L'absence de `timeSteps` est valide pour les fiches existantes. Seules les descriptions remplies sont enregistrees, triees par numero de temps ; des temps intermediaires peuvent rester absents. Les descriptions sont independantes du schema facultatif en huit images et leur modification ne touche pas aux medias.
 
-Le numero `time` stocke reste la position absolue, afin que les trois `Temps 1` puissent conserver des descriptions distinctes. Seul le libelle affiche recommence a `Temps 1` apres chaque huitieme position. Les anciennes positions 1 a 18 n'ont pas besoin de migration.
+Le numero `time` stocke reste la position absolue, afin que les trois `Temps 1` puissent conserver des descriptions distinctes. Le libelle affiche recommence a `Temps 1` apres chaque huitieme position et les groupes renseignes sont identifies par `1er 8`, `2eme 8` et `3eme 8`. Les anciennes positions 1 a 18 n'ont pas besoin de migration.
 
 ## Depot local
 

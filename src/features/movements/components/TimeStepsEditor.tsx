@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import type { MovementTimeStep } from '../model';
-import { getTimeStepLabel, MAX_TIME_STEPS } from '../timeStepCount';
+import {
+  getTimeStepLabel,
+  getTimeStepSeriesIndex,
+  MAX_TIME_STEPS,
+  TIME_STEP_SERIES,
+} from '../timeStepCount';
 
 type TimeStepsEditorProps = {
   value: MovementTimeStep[];
@@ -19,40 +24,53 @@ export function TimeStepsEditor({ value, onChange }: TimeStepsEditorProps) {
       <legend>Description temps par temps</legend>
       <p>Ajoute des descriptions libres ; les temps 1 a 8 recommencent jusqu'a trois fois.</p>
 
-      {value.map((step) => (
-        <div className="time-step-entry" key={step.time}>
-          <div className="form-field">
-            <label htmlFor={`time-step-${step.time}`}>{getTimeStepLabel(step.time)}</label>
-            <textarea
-              id={`time-step-${step.time}`}
-              aria-label={
-                step.time > 8 ? `${getTimeStepLabel(step.time)} (position ${step.time})` : undefined
-              }
-              rows={2}
-              value={step.description}
-              onChange={(event) =>
-                onChange(
-                  value.map((item) =>
-                    item.time === step.time ? { ...item, description: event.target.value } : item,
-                  ),
-                )
-              }
-            />
-          </div>
-          <button
-            type="button"
-            className="schema-remove"
-            aria-label={
-              step.time > 8
-                ? `Retirer le ${getTimeStepLabel(step.time).toLowerCase()} (position ${step.time})`
-                : undefined
-            }
-            onClick={() => onChange(value.filter((item) => item.time !== step.time))}
-          >
-            Retirer le {getTimeStepLabel(step.time).toLowerCase()}
-          </button>
-        </div>
-      ))}
+      {TIME_STEP_SERIES.map((series, seriesIndex) => {
+        const steps = value.filter((step) => getTimeStepSeriesIndex(step.time) === seriesIndex);
+
+        return steps.length ? (
+          <section className="time-step-series" key={series}>
+            <h3>{series}</h3>
+            {steps.map((step) => (
+              <div className="time-step-entry" key={step.time}>
+                <div className="form-field">
+                  <label htmlFor={`time-step-${step.time}`}>{getTimeStepLabel(step.time)}</label>
+                  <textarea
+                    id={`time-step-${step.time}`}
+                    aria-label={
+                      step.time > 8
+                        ? `${getTimeStepLabel(step.time)} (position ${step.time})`
+                        : undefined
+                    }
+                    rows={2}
+                    value={step.description}
+                    onChange={(event) =>
+                      onChange(
+                        value.map((item) =>
+                          item.time === step.time
+                            ? { ...item, description: event.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="schema-remove"
+                  aria-label={
+                    step.time > 8
+                      ? `Retirer le ${getTimeStepLabel(step.time).toLowerCase()} (position ${step.time})`
+                      : undefined
+                  }
+                  onClick={() => onChange(value.filter((item) => item.time !== step.time))}
+                >
+                  Retirer le {getTimeStepLabel(step.time).toLowerCase()}
+                </button>
+              </div>
+            ))}
+          </section>
+        ) : null;
+      })}
 
       {nextTime !== undefined && (
         <div className="time-step-actions">
@@ -63,15 +81,27 @@ export function TimeStepsEditor({ value, onChange }: TimeStepsEditorProps) {
               value={nextTime}
               onChange={(event) => setSelectedTime(Number(event.target.value))}
             >
-              {availableTimes.map((time) => (
-                <option
-                  key={time}
-                  value={time}
-                  aria-label={time > 8 ? `${getTimeStepLabel(time)} (position ${time})` : undefined}
-                >
-                  {getTimeStepLabel(time)}
-                </option>
-              ))}
+              {TIME_STEP_SERIES.map((series, seriesIndex) => {
+                const times = availableTimes.filter(
+                  (time) => getTimeStepSeriesIndex(time) === seriesIndex,
+                );
+
+                return times.length ? (
+                  <optgroup key={series} label={series}>
+                    {times.map((time) => (
+                      <option
+                        key={time}
+                        value={time}
+                        aria-label={
+                          time > 8 ? `${getTimeStepLabel(time)} (position ${time})` : undefined
+                        }
+                      >
+                        {getTimeStepLabel(time)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null;
+              })}
             </select>
           </div>
           <button

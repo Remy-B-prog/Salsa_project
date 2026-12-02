@@ -402,6 +402,18 @@ h1 {
   list-style: none;
 }
 
+.time-step-series + .time-step-series {
+  margin-top: 1.8rem;
+}
+
+.time-step-series h3 {
+  margin: 0 0 0.75rem;
+  color: #9c4a2e;
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .time-step-list li {
   display: grid;
   grid-template-columns: minmax(85px, 7rem) minmax(0, 1fr);

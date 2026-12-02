@@ -200,6 +200,12 @@ describe('MovementEditForm', () => {
     });
 
     expect(await screen.findByRole('textbox', { name: 'Temps 1' })).toHaveValue('First cycle.');
+    expect(screen.getAllByRole('heading', { level: 3 }).map((item) => item.textContent)).toEqual([
+      '1er 8',
+      '2eme 8',
+    ]);
+    const groups = screen.getByLabelText('Temps a ajouter').querySelectorAll('optgroup');
+    expect(Array.from(groups, (group) => group.label)).toEqual(['1er 8', '2eme 8', '3eme 8']);
     const secondCycle = screen.getByRole('textbox', { name: 'Temps 1 (position 9)' });
     expect(secondCycle).toHaveValue('Second cycle.');
     fireEvent.change(secondCycle, { target: { value: 'Second cycle revised.' } });

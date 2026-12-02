@@ -16,7 +16,7 @@ Charge le mouvement de la route `#/movements/:movementId/edit`, pre-remplit son 
 - Permet de retirer tous les medias : nom, niveau et notes restent les seuls champs obligatoires.
 - Pre-remplit le niveau de maitrise lorsqu'il existe ; `Aucune valeur` efface ce champ sans modifier les medias.
 - Pre-remplit le tag de mains lorsqu'il existe ; `Aucune valeur` efface ce champ sans modifier la maitrise ou les medias.
-- Pre-remplit les descriptions par temps, permet d'en ajouter, modifier ou retirer sur trois cycles de huit temps et omet les lignes vides a l'enregistrement.
+- Pre-remplit les descriptions par temps sous les titres de chaque serie de huit, permet d'en ajouter, modifier ou retirer sur trois cycles et omet les lignes vides a l'enregistrement.
 - Valide les champs avant l'ecriture et conserve les donnees saisies si celle-ci echoue.
 - Met a jour l'etat applicatif, puis revient vers la fiche apres une sauvegarde reussie.
 
