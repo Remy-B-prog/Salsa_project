@@ -12,6 +12,7 @@ import {
 } from './model';
 import { isRevisionScore, type RevisionScore } from '../revisions/model';
 import { isRevisionWeekId } from '../revisions/revisionWeek';
+import { MAX_TIME_STEPS } from './timeStepCount';
 
 export class MovementValidationError extends Error {
   constructor(message: string) {
@@ -145,7 +146,7 @@ export function parseTimeSteps(value: unknown): MovementTimeStep[] {
     return [];
   }
 
-  if (!Array.isArray(value) || value.length > 18) {
+  if (!Array.isArray(value) || value.length > MAX_TIME_STEPS) {
     throw new MovementValidationError('Les temps du mouvement sont invalides.');
   }
 
@@ -163,7 +164,7 @@ export function parseTimeSteps(value: unknown): MovementTimeStep[] {
       typeof time !== 'number' ||
       !Number.isInteger(time) ||
       time < 1 ||
-      time > 18 ||
+      time > MAX_TIME_STEPS ||
       typeof description !== 'string' ||
       !description.trim() ||
       seenTimes.has(time)

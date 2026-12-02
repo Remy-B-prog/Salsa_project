@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Movement, MovementDeletionResult } from '../model';
+import { getTimeStepLabel } from '../timeStepCount';
 import { MovementVideo } from './MovementVideo';
 import { SchemaViewer } from './SchemaViewer';
 
@@ -130,7 +131,7 @@ export function MovementDetail({ getMovement, loadMedia, deleteMovement }: Movem
           <ul className="time-step-list">
             {movement.timeSteps.map((step) => (
               <li key={step.time}>
-                <strong>Temps {step.time}</strong>
+                <strong>{getTimeStepLabel(step.time)}</strong>
                 <p>{step.description}</p>
               </li>
             ))}

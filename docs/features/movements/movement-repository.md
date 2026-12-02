@@ -8,7 +8,7 @@ Un mouvement enregistre contient son identifiant, son nom, son niveau de 1 a 4, 
 
 - `mastery` est facultatif et prend exactement l'une des valeurs `A apprendre`, `à travailler`, `à perfectionner` ou `maitrisé` ;
 - `handTag` est facultatif et prend exactement l'une des valeurs `Main droite Main droite`, `Main gauche Main gauche` ou `main en face` ;
-- `timeSteps` est facultatif et contient au plus 18 descriptions `{ time, description }` pour des temps distincts de 1 a 18 ;
+- `timeSteps` est facultatif et contient au plus 24 descriptions `{ time, description }` pour des positions internes distinctes de 1 a 24, affichees en trois cycles de `Temps 1` a `Temps 8` ;
 - `revisionScore` est un entier cache entre `1` et `5` ; son absence sur une ancienne fiche equivaut a `1` ;
 - `lastReviewedWeek` est facultatif et contient la date du vendredi qui ouvre la derniere semaine d'appreciation dans `Europe/Paris` ;
 - `schemaImagePaths` est vide ou contient huit chemins d'images ordonnees ;
@@ -24,7 +24,7 @@ Le type `CreateMovementInput` accepte des objets `File` pour les medias a import
 - un niveau en dehors de 1 a 4 ;
 - une valeur de maitrise inconnue ;
 - un tag de mains inconnu ;
-- un temps hors de 1 a 18, duplique ou avec une description vide ;
+- une position hors de 1 a 24, dupliquee ou avec une description vide ;
 - un score de revision hors de `1` a `5` ou un identifiant de semaine qui n'est pas la date d'un vendredi valide ;
 - un schema qui ne contient pas exactement huit images ;
 - une URL video qui n'utilise pas `http` ou `https` ;
@@ -39,6 +39,8 @@ L'absence de `mastery` est valide, y compris pour les fiches existantes. Aucun n
 L'absence de `handTag` est egalement valide pour les fiches existantes : aucune valeur n'est ajoutee par defaut. Le choix ou l'effacement d'un tag de mains ne modifie ni la maitrise ni les medias conserves.
 
 L'absence de `timeSteps` est valide pour les fiches existantes. Seules les descriptions remplies sont enregistrees, triees par numero de temps ; des temps intermediaires peuvent rester absents. Les descriptions sont independantes du schema facultatif en huit images et leur modification ne touche pas aux medias.
+
+Le numero `time` stocke reste la position absolue, afin que les trois `Temps 1` puissent conserver des descriptions distinctes. Seul le libelle affiche recommence a `Temps 1` apres chaque huitieme position. Les anciennes positions 1 a 18 n'ont pas besoin de migration.
 
 ## Depot local
 

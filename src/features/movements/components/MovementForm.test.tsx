@@ -138,11 +138,11 @@ describe('MovementForm', () => {
     });
     fireEvent.change(screen.getByLabelText('Temps a ajouter'), { target: { value: '18' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
-    fireEvent.change(screen.getByLabelText('Temps 18'), {
+    fireEvent.change(screen.getByLabelText('Temps 2 (position 18)'), {
       target: { value: 'Pied droit derriere.' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
-    expect(screen.getByLabelText('Temps 2')).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Temps 2' })).toHaveValue('');
 
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le mouvement' }));
 

@@ -107,12 +107,12 @@ const invalidInputs: { name: string; input: CreateMovementInput; message: string
     message: 'Le tag de mains est invalide.',
   },
   {
-    name: 'does not accept a time outside the range 1 to 18',
+    name: 'does not accept a time outside the range 1 to 24',
     input: {
       name: 'Basic step',
       level: 1,
       notes: 'Keep the timing.',
-      timeSteps: [{ time: 19, description: 'Too late' }],
+      timeSteps: [{ time: 25, description: 'Too late' }],
     },
     message: 'Les temps du mouvement sont invalides.',
   },
@@ -285,6 +285,49 @@ describe('file system movement repository', () => {
     expect(movement.schemaImagePaths).toEqual([]);
     expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
     await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+  });
+
+  it('keeps descriptions for repeated counts distinct across three cycles', async () => {
+    const directory = createMemoryDirectory();
+    await initializeLibrary(directory.handle);
+    const repository = createRepository(directory.handle);
+
+    const movement = await repository.create({
+      name: 'Three cycles',
+      level: 2,
+      notes: 'Repeat the count.',
+      timeSteps: [
+        { time: 17, description: 'Third count one.' },
+        { time: 9, description: 'Second count one.' },
+        { time: 1, description: 'First count one.' },
+        { time: 24, description: 'Last count eight.' },
+      ],
+    });
+
+    expect(movement.timeSteps).toEqual([
+      { time: 1, description: 'First count one.' },
+      { time: 9, description: 'Second count one.' },
+      { time: 17, description: 'Third count one.' },
+      { time: 24, description: 'Last count eight.' },
+    ]);
+    await expect(repository.getById(movement.id)).resolves.toEqual(movement);
+    expect((await openLibrary(directory.handle)).movements).toEqual([movement]);
+
+    const changed = await repository.update(movement.id, {
+      name: movement.name,
+      level: movement.level,
+      notes: movement.notes,
+      timeSteps: movement.timeSteps?.map((step) =>
+        step.time === 9 ? { ...step, description: 'Second count one revised.' } : step,
+      ),
+    });
+
+    expect(changed.timeSteps?.find((step) => step.time === 1)?.description).toBe(
+      'First count one.',
+    );
+    expect(changed.timeSteps?.find((step) => step.time === 9)?.description).toBe(
+      'Second count one revised.',
+    );
   });
 
   it('updates and removes time descriptions without changing existing media or tags', async () => {

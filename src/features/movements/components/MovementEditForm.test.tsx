@@ -149,9 +149,9 @@ describe('MovementEditForm', () => {
     const { onSave } = renderForm(initialMovement);
 
     expect(await screen.findByLabelText('Temps 1')).toHaveValue('Prepare.');
-    expect(screen.getByLabelText('Temps 18')).toHaveValue('Finish.');
+    expect(screen.getByLabelText('Temps 2 (position 18)')).toHaveValue('Finish.');
     fireEvent.change(screen.getByLabelText('Temps 1'), { target: { value: 'Step forward.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer le temps 18' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer le temps 2 (position 18)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
     fireEvent.change(screen.getByLabelText('Temps 2'), { target: { value: 'Step back.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
@@ -180,29 +180,59 @@ describe('MovementEditForm', () => {
       timeSteps: [{ time: 18, description: 'Finish.' }],
     });
 
-    expect(await screen.findByLabelText('Temps 18')).toHaveValue('Finish.');
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer le temps 18' }));
+    expect(await screen.findByLabelText('Temps 2 (position 18)')).toHaveValue('Finish.');
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer le temps 2 (position 18)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
     expect(onSave.mock.calls[0][1]).not.toHaveProperty('timeSteps');
   });
 
-  it('stops offering new times after all 18 have been added', async () => {
+  it('edits the second visible Temps 1 without changing the first', async () => {
+    const { onSave } = renderForm({
+      ...movement,
+      schemaImagePaths: [],
+      video: undefined,
+      timeSteps: [
+        { time: 1, description: 'First cycle.' },
+        { time: 9, description: 'Second cycle.' },
+      ],
+    });
+
+    expect(await screen.findByRole('textbox', { name: 'Temps 1' })).toHaveValue('First cycle.');
+    const secondCycle = screen.getByRole('textbox', { name: 'Temps 1 (position 9)' });
+    expect(secondCycle).toHaveValue('Second cycle.');
+    fireEvent.change(secondCycle, { target: { value: 'Second cycle revised.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        movement.id,
+        expect.objectContaining({
+          timeSteps: [
+            { time: 1, description: 'First cycle.' },
+            { time: 9, description: 'Second cycle revised.' },
+          ],
+        }),
+      );
+    });
+  });
+
+  it('stops offering new positions after three cycles of eight have been added', async () => {
     renderForm({
       ...movement,
       schemaImagePaths: [],
-      timeSteps: Array.from({ length: 17 }, (_, index) => ({
+      timeSteps: Array.from({ length: 23 }, (_, index) => ({
         time: index + 1,
         description: `Step ${index + 1}`,
       })),
     });
 
-    expect(await screen.findByLabelText('Temps 1')).toBeInTheDocument();
-    expect(screen.getByLabelText('Temps a ajouter')).toHaveValue('18');
+    expect(await screen.findByRole('textbox', { name: 'Temps 1' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Temps a ajouter')).toHaveValue('24');
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter un temps' }));
 
-    expect(screen.getByLabelText('Temps 18')).toBeInTheDocument();
+    expect(screen.getByLabelText('Temps 8 (position 24)')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ajouter un temps' })).not.toBeInTheDocument();
   });
 

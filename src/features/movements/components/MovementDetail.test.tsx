@@ -143,7 +143,7 @@ describe('MovementDetail', () => {
     const entries = within(section as HTMLElement).getAllByRole('listitem');
     expect(entries.map((item) => item.textContent)).toEqual([
       'Temps 1Pied droit devant.',
-      'Temps 18Pied droit derriere.',
+      'Temps 2Pied droit derriere.',
     ]);
     expect(screen.queryByRole('heading', { name: 'Schema' })).not.toBeInTheDocument();
 
@@ -153,6 +153,36 @@ describe('MovementDetail', () => {
     expect(
       screen.queryByRole('heading', { name: 'Description temps par temps' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('restarts visible count labels every eight positions without displaying series titles', async () => {
+    renderDetail({
+      ...movement,
+      schemaImagePaths: [],
+      timeSteps: [
+        { time: 1, description: 'First one.' },
+        { time: 8, description: 'First eight.' },
+        { time: 9, description: 'Second one.' },
+        { time: 16, description: 'Second eight.' },
+        { time: 17, description: 'Third one.' },
+        { time: 24, description: 'Third eight.' },
+      ],
+    });
+
+    const section = (
+      await screen.findByRole('heading', { name: 'Description temps par temps' })
+    ).closest('section');
+    const entries = within(section as HTMLElement).getAllByRole('listitem');
+    expect(entries.map((item) => item.querySelector('strong')?.textContent)).toEqual([
+      'Temps 1',
+      'Temps 8',
+      'Temps 1',
+      'Temps 8',
+      'Temps 1',
+      'Temps 8',
+    ]);
+    expect(screen.queryByText('Temps 9')).not.toBeInTheDocument();
+    expect(screen.queryByText('Serie 2')).not.toBeInTheDocument();
   });
 
   it('opens a schema image in an accessible lightbox and restores focus when it closes', async () => {
